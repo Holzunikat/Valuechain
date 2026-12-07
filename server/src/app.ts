@@ -14,7 +14,12 @@ import { errorHandler, HttpError } from './http.js';
 import { TemplateService } from './services/templates.js';
 import { createDatabaseSnapshot, removeFileQuietly } from './services/backup.js';
 
-export function createApp(db: DB, config: AppConfig) {
+export interface AppOptions {
+  /** Zustand der externen Datenspeicherung (OneDrive) für den Health-Check. */
+  storageStatus?: () => { lastSuccessAt?: string; error?: string; pending: boolean };
+}
+
+export function createApp(db: DB, config: AppConfig, options: AppOptions = {}) {
   const app = express();
   const store = new SqliteSessionStore(db);
   const templates = new TemplateService(config.appRoot);
@@ -44,7 +49,11 @@ export function createApp(db: DB, config: AppConfig) {
   app.get('/api/health', (_req, res) => {
     try {
       db.prepare('SELECT 1').get();
-      res.json({ status: 'ok' });
+      const storage = options.storageStatus?.();
+      res.json({
+        status: 'ok',
+        ...(storage && { sync: { ok: !storage.error, pending: storage.pending, lastSuccessAt: storage.lastSuccessAt ?? null } }),
+      });
     } catch {
       res.status(503).json({ status: 'error' });
     }

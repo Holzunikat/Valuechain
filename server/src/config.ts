@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { oneDriveConfigFromEnv, type OneDriveConfig } from './services/onedrive.js';
 
 export interface AppConfig {
   env: 'development' | 'production' | 'test';
@@ -11,6 +12,8 @@ export interface AppConfig {
   backupToken?: string;
   appRoot: string;
   secureCookies: boolean;
+  /** Gesetzt, wenn die Datenbank mit OneDrive synchronisiert wird (Render Free ohne Disk). */
+  oneDrive?: OneDriveConfig;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -31,5 +34,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     backupToken: env.BACKUP_TOKEN && env.BACKUP_TOKEN.length >= 32 ? env.BACKUP_TOKEN : undefined,
     appRoot,
     secureCookies: mode === 'production' && env.INSECURE_COOKIES !== 'true',
+    oneDrive: oneDriveConfigFromEnv(env),
   };
 }

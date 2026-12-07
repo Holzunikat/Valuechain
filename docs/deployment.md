@@ -13,23 +13,25 @@ Der Quellcode liegt im privaten Repository **Holzunikat/Valuechain** (Branch `ma
 
 1. Bei [render.com](https://render.com) anmelden und GitHub verbinden (Zugriff auf das private Repository erlauben).
 2. **New → Blueprint** wählen, Repository `Holzunikat/Valuechain` auswählen. Render liest `render.yaml`:
-   - Web Service `valuechain`, Node-Runtime, Plan **Starter**, Region **Frankfurt**, eine Instanz
-   - Persistente Disk `valuechain-data` (1 GB) unter `/var/data`
+   - Web Service `valuechain`, Node-Runtime, Plan **Free**, Region **Frankfurt**, eine Instanz
+   - Keine Disk: die Datenbank liegt in OneDrive (siehe [onedrive.md](onedrive.md))
    - Build: `npm ci --include=dev && npm run build`, Start: `npm start`
    - Health-Check: `/api/health`
    - Automatisches Deployment von `main`, **erst nachdem die GitHub-Checks erfolgreich waren** (`autoDeployTrigger: checksPass`)
 3. Beim Anlegen fragt Render nach den Variablen ohne festen Wert:
    - `ADMIN_USERNAME` – z. B. `admin`
    - `ADMIN_PASSWORD` – starkes Passwort (mind. 10 Zeichen)
+   - `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_SECRET`, `ONEDRIVE_USER` – aus der Entra-App-Registrierung (siehe [onedrive.md](onedrive.md))
    - `BACKUP_TOKEN` – optional, zufälliger Wert mit mind. 32 Zeichen für externe Sicherungen (`openssl rand -hex 32`)
    - `SESSION_SECRET` wird automatisch erzeugt.
 4. Nach dem ersten erfolgreichen Deploy unter der Render-URL (HTTPS) anmelden. Danach `ADMIN_PASSWORD` in Render löschen – das Konto bleibt in der Datenbank bestehen. Passwort anschließend in der App unter *Einstellungen → Konto* ändern.
 
 Hinweise:
 
-- Die SQLite-Datenbank liegt auf der persistenten Disk (`DATABASE_PATH=/var/data/valuechain.sqlite`). Migrationen laufen beim Start, nicht beim Build – Redeployments überschreiben keine Daten.
+- Die SQLite-Datenbank liegt in OneDrive. Unter `DATABASE_PATH` (`/tmp/valuechain/…`) liegt nur die Arbeitskopie, die beim Start geladen und laufend zurückgeschrieben wird. Migrationen laufen beim Start, nicht beim Build – Redeployments überschreiben keine Daten.
+- Render Free schläft nach 15 Minuten ohne Zugriff ein; der erste Aufruf danach dauert etwa eine Minute.
+- Alternativ mit bezahltem Plan und Disk: `plan: starter`, Disk unter `/var/data`, `DATABASE_PATH=/var/data/valuechain.sqlite` und die `ONEDRIVE_*`-Variablen leer lassen.
 - Die App bindet an `0.0.0.0` und den von Render gesetzten `PORT`.
-- Mit persistenter Disk ist kein Zero-Downtime-Deploy möglich; ein Deploy verursacht eine kurze Unterbrechung.
 - Eigene Domain: im Render-Dienst unter *Settings → Custom Domains*; HTTPS-Zertifikate stellt Render automatisch aus.
 
 ## 3. Umgebungsvariablen
@@ -37,7 +39,8 @@ Hinweise:
 | Variable | Pflicht | Beschreibung |
 |---|---|---|
 | `NODE_ENV` | ja | `production` |
-| `DATABASE_PATH` | ja | Pfad der SQLite-Datei auf der Disk |
+| `DATABASE_PATH` | ja | Pfad der SQLite-Datei (mit OneDrive nur Arbeitskopie) |
+| `ONEDRIVE_*` | auf Render Free | Speicherung in OneDrive, siehe [onedrive.md](onedrive.md) |
 | `SESSION_SECRET` | ja | ≥ 32 Zeichen, sonst startet die App nicht |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | beim ersten Start | Legt den Administrator an, wenn noch kein Benutzer existiert |
 | `BACKUP_TOKEN` | nein | Aktiviert `/api/backup/database/token` für automatisierte externe Sicherungen |

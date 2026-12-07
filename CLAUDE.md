@@ -7,7 +7,8 @@ Sprache der App, der Doku und der Commit-Messages: **Deutsch**.
 
 - **Name:** Valuechain – Business Process Manager. Logo: Hand mit Stern (`client/public/favicon.svg`, `client/src/components/Logo.tsx`).
 - **Repository:** GitHub `Holzunikat/valuechain`, Branch `main` = Produktion. Ohne ausdrücklichen Auftrag keine Pull Requests anlegen.
-- **Hosting:** Render (Blueprint `render.yaml`): Region Frankfurt, Plan Starter, eine Instanz, Disk 1 GB unter `/var/data`, Health-Check `/api/health`, `autoDeployTrigger: checksPass`.
+- **Hosting:** Render (Blueprint `render.yaml`): Region Frankfurt, Plan **Free** (keine Disk), eine Instanz, Health-Check `/api/health`, `autoDeployTrigger: checksPass`.
+- **Datenspeicher:** SQLite-Datei in OneDrive for Business (Microsoft Graph, App-only/Client-Credentials). Beim Start laden, Änderungen ca. alle 30 s und beim Herunterfahren hochladen, eTag-Konfliktschutz, tägliche Kopie. Siehe `docs/onedrive.md`, `server/src/services/onedrive.ts`, `dbSync.ts`.
 - **Status:** Erste vollständige Version ist fertig und gepusht (Commit „Valuechain: Business Process Manager (erste vollständige Version)“). Typecheck, Lint, 21 Tests und Build waren grün.
 - **Zweck:** Ein echtes, produktiv nutzbares Werkzeug (kein Mockup) für eine Tischlerei/ein Unternehmen, um Wertschöpfungskette und BPMN-Prozesse zu pflegen.
 
@@ -69,7 +70,7 @@ server/src/  config.ts, app.ts (helmet/CSP, Session, statische Dateien), bootstr
   db/        migrations.ts (v1 = alle Tabellen), database.ts (WAL, foreign_keys)
   repositories/  projects, activities, processes, diagrams, users, rows  ← sämtliches SQL nur hier
   routes/    auth.ts, api.ts (zod-Validierung)
-  services/  templates.ts, search.ts, backup.ts
+  services/  templates.ts, search.ts, backup.ts, onedrive.ts (Graph-Client), dbSync.ts (OneDrive-Sync)
   auth/      password.ts (scrypt), sessionStore.ts, middleware.ts (requireAuth, CSRF, Rate-Limit)
 client/src/  App.tsx, AppContext.tsx, api/client.ts, pages/, components/, lib/
   features/valuechain/  ValueChainBoard (Drag & Drop per Ref), ActivityDialog, valueChainSvg.ts
@@ -80,7 +81,7 @@ client/src/  App.tsx, AppContext.tsx, api/client.ts, pages/, components/, lib/
 templates/   value-chains/{empty,porter,carpentry}.json, diagrams/*.bpmn (10 Beispiele), examples.json
 scripts/     generate-examples.ts, reset-admin-password.mjs, backup-db.mjs, remote-backup.sh
 tests/       server/api.test.ts, server/persistence.test.ts, client/validation.test.ts
-docs/        architecture.md, deployment.md, authentication.md, backup.md
+docs/        architecture.md, deployment.md, authentication.md, backup.md, onedrive.md
 ```
 
 ## Wichtige Implementierungsdetails
@@ -126,7 +127,9 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md
 ### Konfiguration (`config.ts`)
 
 - In Produktion muss `SESSION_SECRET` mindestens 32 Zeichen lang sein, sonst startet die App nicht. `BACKUP_TOKEN` muss ebenfalls mindestens 32 Zeichen haben.
-- `DATABASE_PATH` hat den Standardwert `data/valuechain.sqlite`; auf Render ist es `/var/data/valuechain.sqlite`.
+- `DATABASE_PATH` hat den Standardwert `data/valuechain.sqlite`; auf Render ist es `/tmp/valuechain/valuechain.sqlite` (nur Arbeitskopie).
+- `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_SECRET`, `ONEDRIVE_USER` (alle oder keiner), optional `ONEDRIVE_FOLDER` (Standard `Valuechain`). Ohne sie läuft die App rein lokal.
+- Startet nicht, wenn OneDrive konfiguriert, aber nicht erreichbar ist (Schutz vor Überschreiben mit leerer DB).
 
 ### Sicherung
 
@@ -147,7 +150,7 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md
 ## Render-Einrichtung (vom Benutzer durchzuführen)
 
 1. Render → **New → Blueprint** → Repository `Holzunikat/valuechain` wählen.
-2. Variablen setzen: `ADMIN_USERNAME` und `ADMIN_PASSWORD` (mindestens 10 Zeichen). Optional `BACKUP_TOKEN` (`openssl rand -hex 32`). `SESSION_SECRET` erzeugt Render automatisch.
+2. Variablen setzen: `ADMIN_USERNAME` und `ADMIN_PASSWORD` (mindestens 10 Zeichen), die vier `ONEDRIVE_*`-Werte aus der Entra-App (siehe `docs/onedrive.md`). Optional `BACKUP_TOKEN` (`openssl rand -hex 32`). `SESSION_SECRET` erzeugt Render automatisch.
 3. Nach dem ersten Login das Passwort in der App ändern (*Einstellungen → Konto*) und `ADMIN_PASSWORD` in Render löschen.
 4. Empfohlen: Branch-Schutz für `main` mit Pflicht-Check „CI / check“ sowie tägliche externe Sicherung mit `remote-backup.sh`.
 

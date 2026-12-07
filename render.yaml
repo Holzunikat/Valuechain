@@ -3,30 +3,36 @@ services:
   - type: web
     name: valuechain
     runtime: node
-    plan: starter            # persistent disks require a paid instance
+    plan: free               # keine Disk: Daten liegen in OneDrive (siehe docs/deployment.md)
     region: frankfurt
-    numInstances: 1          # SQLite: exactly one instance
+    numInstances: 1          # SQLite + OneDrive-Sync: genau eine Instanz
     branch: main
     autoDeployTrigger: checksPass   # deploy only after GitHub checks (CI) passed
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: valuechain-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_PATH
-        value: /var/data/valuechain.sqlite
+        value: /tmp/valuechain/valuechain.sqlite   # nur Arbeitskopie, das Original liegt in OneDrive
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_USERNAME
         sync: false          # set in Render dashboard on first deploy
       - key: ADMIN_PASSWORD
         sync: false          # set in Render dashboard; remove after first login
+      - key: ONEDRIVE_TENANT_ID
+        sync: false          # Entra: Verzeichnis-ID (Mandant)
+      - key: ONEDRIVE_CLIENT_ID
+        sync: false          # Entra: Anwendungs-ID (Client)
+      - key: ONEDRIVE_CLIENT_SECRET
+        sync: false          # Entra: Wert des geheimen Clientschlüssels
+      - key: ONEDRIVE_USER
+        sync: false          # E-Mail-Adresse des OneDrive-Besitzers
+      - key: ONEDRIVE_FOLDER
+        value: Valuechain
       - key: BACKUP_TOKEN
         sync: false          # optional: long random value for off-site backups
