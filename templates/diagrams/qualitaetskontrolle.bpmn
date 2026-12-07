@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_qualitaetskontrolle" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Valuechain" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_qualitaetskontrolle">
+    <bpmn:participant id="Participant_Tischlerei" name="Tischlerei" processRef="Process_Tischlerei" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Tischlerei" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Tischlerei">
+      <bpmn:lane id="Lane_Tischlerei_1" name="Produktion">
+        <bpmn:flowNodeRef>Event_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_korrektur</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tischlerei_2" name="Qualitätskontrolle">
+        <bpmn:flowNodeRef>Activity_pruefung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_g_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_freigabe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_s" name="Bauteil fertiggestellt">
+      <bpmn:outgoing>Flow_Tischlerei_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_pruefung" name="Qualitätskontrolle durchführen">
+      <bpmn:incoming>Flow_Tischlerei_1</bpmn:incoming>
+      <bpmn:incoming>Flow_Tischlerei_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_g_ok" name="Qualität in Ordnung?">
+      <bpmn:incoming>Flow_Tischlerei_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tischlerei_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Activity_korrektur" name="Korrekturmaßnahme durchführen">
+      <bpmn:incoming>Flow_Tischlerei_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_5</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="Activity_freigabe" name="Freigabe dokumentieren">
+      <bpmn:incoming>Flow_Tischlerei_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_e" name="Qualität freigegeben">
+      <bpmn:incoming>Flow_Tischlerei_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Tischlerei_1" sourceRef="Event_s" targetRef="Activity_pruefung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_2" sourceRef="Activity_pruefung" targetRef="Gateway_g_ok" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_3" name="Ja" sourceRef="Gateway_g_ok" targetRef="Activity_freigabe" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_4" name="Nein" sourceRef="Gateway_g_ok" targetRef="Activity_korrektur" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_5" name="Erneute Prüfung" sourceRef="Activity_korrektur" targetRef="Activity_pruefung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_6" sourceRef="Activity_freigabe" targetRef="Event_e" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_qualitaetskontrolle">
+    <bpmndi:BPMNPlane id="BPMNPlane_qualitaetskontrolle" bpmnElement="Collaboration_qualitaetskontrolle">
+      <bpmndi:BPMNShape id="Participant_Tischlerei_di" bpmnElement="Participant_Tischlerei" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="950" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_1_di" bpmnElement="Lane_Tischlerei_1" isHorizontal="true">
+        <dc:Bounds x="190" y="60" width="920" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_2_di" bpmnElement="Lane_Tischlerei_2" isHorizontal="true">
+        <dc:Bounds x="190" y="190" width="920" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_s_di" bpmnElement="Event_s">
+        <dc:Bounds x="272" y="107" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_pruefung_di" bpmnElement="Activity_pruefung">
+        <dc:Bounds x="400" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_g_ok_di" bpmnElement="Gateway_g_ok" isMarkerVisible="true">
+        <dc:Bounds x="585" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_korrektur_di" bpmnElement="Activity_korrektur">
+        <dc:Bounds x="560" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_freigabe_di" bpmnElement="Activity_freigabe">
+        <dc:Bounds x="720" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_e_di" bpmnElement="Event_e">
+        <dc:Bounds x="912" y="237" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_1_di" bpmnElement="Flow_Tischlerei_1">
+        <di:waypoint x="308" y="125" />
+        <di:waypoint x="354" y="125" />
+        <di:waypoint x="354" y="255" />
+        <di:waypoint x="400" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_2_di" bpmnElement="Flow_Tischlerei_2">
+        <di:waypoint x="500" y="255" />
+        <di:waypoint x="585" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_3_di" bpmnElement="Flow_Tischlerei_3">
+        <di:waypoint x="635" y="255" />
+        <di:waypoint x="720" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_4_di" bpmnElement="Flow_Tischlerei_4">
+        <di:waypoint x="610" y="230" />
+        <di:waypoint x="610" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_5_di" bpmnElement="Flow_Tischlerei_5">
+        <di:waypoint x="560" y="125" />
+        <di:waypoint x="450" y="125" />
+        <di:waypoint x="450" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_6_di" bpmnElement="Flow_Tischlerei_6">
+        <di:waypoint x="820" y="255" />
+        <di:waypoint x="912" y="255" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

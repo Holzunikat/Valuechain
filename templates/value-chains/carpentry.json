@@ -1,0 +1,172 @@
+{
+  "name": "Tischlerei-Wertschöpfungskette",
+  "description": "Vorlage für Tischlereien und Möbelbau-Betriebe mit vordefinierten Prozessen.",
+  "activities": [
+    {
+      "name": "Unternehmensführung und Finanzen",
+      "type": "supporting",
+      "color": "#e2e8f0",
+      "processes": [
+        "Geschäftsführung",
+        "Unternehmensstrategie",
+        "Unternehmensorganisation",
+        "Finanzplanung",
+        "Buchhaltung",
+        "Rechnungsstellung",
+        "Mahnwesen",
+        "Controlling",
+        "Nachkalkulation",
+        "Investitionsplanung",
+        "Qualitätsmanagement",
+        "Arbeitssicherheit",
+        "Nachhaltigkeit und Abfallmanagement"
+      ]
+    },
+    {
+      "name": "Personalmanagement",
+      "type": "supporting",
+      "color": "#e7e5e4",
+      "processes": [
+        "Personalplanung",
+        "Recruiting",
+        "Mitarbeitereinstellung",
+        "Onboarding",
+        "Zeiterfassung",
+        "Urlaubsplanung",
+        "Mitarbeiterschulung",
+        "Lehrlingsausbildung",
+        "Mitarbeiterentwicklung",
+        "Offboarding"
+      ]
+    },
+    {
+      "name": "Technologie und Entwicklung",
+      "type": "supporting",
+      "color": "#dbeafe",
+      "processes": [
+        "CAD- und CAM-Systeme",
+        "IT-Infrastruktur",
+        "Softwareverwaltung",
+        "Maschinenwartung",
+        "Maschineninstandhaltung",
+        "Werkzeugverwaltung",
+        "Produktentwicklung",
+        "Prozessoptimierung",
+        "Digitalisierung",
+        "Datenmanagement"
+      ]
+    },
+    {
+      "name": "Beschaffung",
+      "type": "supporting",
+      "color": "#dcfce7",
+      "processes": [
+        "Lieferantenauswahl",
+        "Lieferantenbewertung",
+        "Angebotseinholung",
+        "Materialeinkauf",
+        "Holzeinkauf",
+        "Platteneinkauf",
+        "Beschlägeeinkauf",
+        "Verbrauchsmaterialeinkauf",
+        "Werkzeugeinkauf",
+        "Maschinenbeschaffung",
+        "Bestellmanagement",
+        "Lieferterminüberwachung",
+        "Eingangsrechnungsprüfung"
+      ]
+    },
+    {
+      "name": "Eingangslogistik",
+      "type": "primary",
+      "color": "#fef3c7",
+      "processes": [
+        "Wareneingang",
+        "Wareneingangskontrolle",
+        "Materiallagerung",
+        "Bestandsverwaltung",
+        "Inventur",
+        "Materialbereitstellung",
+        "Innerbetrieblicher Materialtransport"
+      ]
+    },
+    {
+      "name": "Produktion",
+      "type": "primary",
+      "color": "#fde68a",
+      "processes": [
+        "Aufmaß und Naturmaß",
+        "Entwurfsplanung",
+        "Technische Planung",
+        "CAD-Konstruktion",
+        "Arbeitsvorbereitung",
+        "Produktionsplanung",
+        "Stücklistenerstellung",
+        "Zuschnitt",
+        "CNC-Bearbeitung",
+        "Bohren und Fräsen",
+        "Kantenbearbeitung",
+        "Verleimung",
+        "Schleifen",
+        "Oberflächenbehandlung",
+        "Zusammenbau",
+        "Beschlagmontage",
+        "Qualitätskontrolle",
+        "Nachbearbeitung",
+        "Produktionsfreigabe"
+      ]
+    },
+    {
+      "name": "Ausgangslogistik – Lieferung und Montage",
+      "type": "primary",
+      "color": "#fed7aa",
+      "processes": [
+        "Verpackung",
+        "Warenausgangskontrolle",
+        "Lieferterminplanung",
+        "Tourenplanung",
+        "Verladung",
+        "Transport",
+        "Baustellenvorbereitung",
+        "Montage beim Kunden",
+        "Endkontrolle",
+        "Kundenabnahme",
+        "Übergabe"
+      ]
+    },
+    {
+      "name": "Marketing und Vertrieb",
+      "type": "primary",
+      "color": "#fecaca",
+      "processes": [
+        "Marketing",
+        "Kundengewinnung",
+        "Kundenanfrage",
+        "Kundenberatung",
+        "Bedarfsermittlung",
+        "Entwurfspräsentation",
+        "Materialberatung",
+        "Kalkulation",
+        "Angebotserstellung",
+        "Angebotsversand",
+        "Angebotsnachverfolgung",
+        "Auftragsbestätigung",
+        "Auftragsübergabe"
+      ]
+    },
+    {
+      "name": "Kundenservice",
+      "type": "primary",
+      "color": "#e9d5ff",
+      "processes": [
+        "Kundennachbetreuung",
+        "Kundenfeedback",
+        "Reklamationsmanagement",
+        "Reparaturen",
+        "Nachbesserungen",
+        "Wartung",
+        "Gewährleistungsabwicklung"
+      ]
+    }
+  ]
+}

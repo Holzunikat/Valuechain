@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_rechnungsstellung" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Valuechain" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_rechnungsstellung">
+    <bpmn:participant id="Participant_Kunde" name="Kunde" />
+    <bpmn:participant id="Participant_Tischlerei" name="Tischlerei" processRef="Process_Tischlerei" />
+    <bpmn:messageFlow id="MessageFlow_1" name="Rechnung" sourceRef="Activity_versand" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MessageFlow_2" name="Zahlung" sourceRef="Participant_Kunde" targetRef="Event_zahlung" />
+    <bpmn:messageFlow id="MessageFlow_3" name="Zahlungserinnerung" sourceRef="Activity_erinnerung" targetRef="Participant_Kunde" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Tischlerei" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Tischlerei">
+      <bpmn:lane id="Lane_Tischlerei_1" name="Buchhaltung">
+        <bpmn:flowNodeRef>Event_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_leistungen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_rechnung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_versand</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_evgw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_zahlung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_buchen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_e_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tischlerei_2" name="Forderungsmanagement">
+        <bpmn:flowNodeRef>Event_frist</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_erinnerung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_e_mahn</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_s" name="Kundenabnahme erfolgt">
+      <bpmn:outgoing>Flow_Tischlerei_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_leistungen" name="Leistungen und Nachträge erfassen">
+      <bpmn:incoming>Flow_Tischlerei_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_rechnung" name="Rechnung erstellen">
+      <bpmn:incoming>Flow_Tischlerei_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Activity_versand" name="Rechnung versenden">
+      <bpmn:incoming>Flow_Tischlerei_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="Gateway_evgw" name="">
+      <bpmn:incoming>Flow_Tischlerei_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tischlerei_8</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_zahlung" name="Zahlung eingegangen">
+      <bpmn:incoming>Flow_Tischlerei_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_6</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_zahlung" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Activity_buchen" name="Zahlungseingang buchen">
+      <bpmn:incoming>Flow_Tischlerei_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_e_ok" name="Rechnung bezahlt">
+      <bpmn:incoming>Flow_Tischlerei_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Event_frist" name="Zahlungsziel überschritten (14 Tage)">
+      <bpmn:incoming>Flow_Tischlerei_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_9</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_frist" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sendTask id="Activity_erinnerung" name="Zahlungserinnerung versenden">
+      <bpmn:incoming>Flow_Tischlerei_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Event_e_mahn" name="An Mahnwesen übergeben">
+      <bpmn:incoming>Flow_Tischlerei_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Tischlerei_1" sourceRef="Event_s" targetRef="Activity_leistungen" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_2" sourceRef="Activity_leistungen" targetRef="Activity_rechnung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_3" sourceRef="Activity_rechnung" targetRef="Activity_versand" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_4" sourceRef="Activity_versand" targetRef="Gateway_evgw" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_5" sourceRef="Gateway_evgw" targetRef="Event_zahlung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_6" sourceRef="Event_zahlung" targetRef="Activity_buchen" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_7" sourceRef="Activity_buchen" targetRef="Event_e_ok" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_8" sourceRef="Gateway_evgw" targetRef="Event_frist" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_9" sourceRef="Event_frist" targetRef="Activity_erinnerung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_10" sourceRef="Activity_erinnerung" targetRef="Event_e_mahn" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_rechnungsstellung">
+    <bpmndi:BPMNPlane id="BPMNPlane_rechnungsstellung" bpmnElement="Collaboration_rechnungsstellung">
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1750" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Tischlerei_di" bpmnElement="Participant_Tischlerei" isHorizontal="true">
+        <dc:Bounds x="160" y="180" width="1750" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_1_di" bpmnElement="Lane_Tischlerei_1" isHorizontal="true">
+        <dc:Bounds x="190" y="180" width="1720" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_2_di" bpmnElement="Lane_Tischlerei_2" isHorizontal="true">
+        <dc:Bounds x="190" y="310" width="1720" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_s_di" bpmnElement="Event_s">
+        <dc:Bounds x="272" y="227" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_leistungen_di" bpmnElement="Activity_leistungen">
+        <dc:Bounds x="400" y="205" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_rechnung_di" bpmnElement="Activity_rechnung">
+        <dc:Bounds x="560" y="205" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_versand_di" bpmnElement="Activity_versand">
+        <dc:Bounds x="720" y="205" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_evgw_di" bpmnElement="Gateway_evgw">
+        <dc:Bounds x="905" y="220" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_zahlung_di" bpmnElement="Event_zahlung">
+        <dc:Bounds x="1072" y="227" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_buchen_di" bpmnElement="Activity_buchen">
+        <dc:Bounds x="1200" y="205" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_e_ok_di" bpmnElement="Event_e_ok">
+        <dc:Bounds x="1392" y="227" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_frist_di" bpmnElement="Event_frist">
+        <dc:Bounds x="1072" y="357" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_erinnerung_di" bpmnElement="Activity_erinnerung">
+        <dc:Bounds x="1520" y="335" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_e_mahn_di" bpmnElement="Event_e_mahn">
+        <dc:Bounds x="1712" y="357" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_1_di" bpmnElement="Flow_Tischlerei_1">
+        <di:waypoint x="308" y="245" />
+        <di:waypoint x="400" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_2_di" bpmnElement="Flow_Tischlerei_2">
+        <di:waypoint x="500" y="245" />
+        <di:waypoint x="560" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_3_di" bpmnElement="Flow_Tischlerei_3">
+        <di:waypoint x="660" y="245" />
+        <di:waypoint x="720" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_4_di" bpmnElement="Flow_Tischlerei_4">
+        <di:waypoint x="820" y="245" />
+        <di:waypoint x="905" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_5_di" bpmnElement="Flow_Tischlerei_5">
+        <di:waypoint x="955" y="245" />
+        <di:waypoint x="1072" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_6_di" bpmnElement="Flow_Tischlerei_6">
+        <di:waypoint x="1108" y="245" />
+        <di:waypoint x="1200" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_7_di" bpmnElement="Flow_Tischlerei_7">
+        <di:waypoint x="1300" y="245" />
+        <di:waypoint x="1392" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_8_di" bpmnElement="Flow_Tischlerei_8">
+        <di:waypoint x="930" y="270" />
+        <di:waypoint x="930" y="375" />
+        <di:waypoint x="1072" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_9_di" bpmnElement="Flow_Tischlerei_9">
+        <di:waypoint x="1108" y="375" />
+        <di:waypoint x="1520" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_10_di" bpmnElement="Flow_Tischlerei_10">
+        <di:waypoint x="1620" y="375" />
+        <di:waypoint x="1712" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_1_di" bpmnElement="MessageFlow_1">
+        <di:waypoint x="770" y="205" />
+        <di:waypoint x="770" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_2_di" bpmnElement="MessageFlow_2">
+        <di:waypoint x="1090" y="130" />
+        <di:waypoint x="1090" y="227" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_3_di" bpmnElement="MessageFlow_3">
+        <di:waypoint x="1570" y="335" />
+        <di:waypoint x="1570" y="130" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_maschinenwartung" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Valuechain" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_maschinenwartung">
+    <bpmn:participant id="Participant_Tischlerei" name="Tischlerei" processRef="Process_Tischlerei" />
+    <bpmn:participant id="Participant_Dienstleister" name="Externer Dienstleister" />
+    <bpmn:messageFlow id="MessageFlow_1" name="Serviceauftrag" sourceRef="Activity_beauftragen" targetRef="Participant_Dienstleister" />
+    <bpmn:messageFlow id="MessageFlow_2" name="Reparaturbericht" sourceRef="Participant_Dienstleister" targetRef="Activity_bericht" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Tischlerei" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Tischlerei">
+      <bpmn:lane id="Lane_Tischlerei_1" name="Produktion">
+        <bpmn:flowNodeRef>Activity_stillsetzen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_freigeben</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tischlerei_2" name="Instandhaltung">
+        <bpmn:flowNodeRef>Event_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_wartung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_g_defekt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_beauftragen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_bericht</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_doku</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_s" name="Wartungsintervall erreicht">
+      <bpmn:outgoing>Flow_Tischlerei_1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_s" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_plan" name="Wartungsplan prüfen">
+      <bpmn:incoming>Flow_Tischlerei_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="Activity_stillsetzen" name="Maschine stillsetzen und sichern">
+      <bpmn:incoming>Flow_Tischlerei_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_3</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="Activity_wartung" name="Wartung gemäß Checkliste durchführen">
+      <bpmn:incoming>Flow_Tischlerei_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_4</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="Gateway_g_defekt" name="Defekt festgestellt?">
+      <bpmn:incoming>Flow_Tischlerei_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tischlerei_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Activity_beauftragen" name="Servicetechniker beauftragen">
+      <bpmn:incoming>Flow_Tischlerei_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_6</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Activity_bericht" name="Reparaturbericht empfangen">
+      <bpmn:incoming>Flow_Tischlerei_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_7</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:userTask id="Activity_doku" name="Reparatur dokumentieren">
+      <bpmn:incoming>Flow_Tischlerei_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="Activity_freigeben" name="Maschine wieder freigeben">
+      <bpmn:incoming>Flow_Tischlerei_8</bpmn:incoming>
+      <bpmn:incoming>Flow_Tischlerei_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_10</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="Event_e" name="Maschine betriebsbereit">
+      <bpmn:incoming>Flow_Tischlerei_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Tischlerei_1" sourceRef="Event_s" targetRef="Activity_plan" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_2" sourceRef="Activity_plan" targetRef="Activity_stillsetzen" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_3" sourceRef="Activity_stillsetzen" targetRef="Activity_wartung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_4" sourceRef="Activity_wartung" targetRef="Gateway_g_defekt" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_5" name="Ja" sourceRef="Gateway_g_defekt" targetRef="Activity_beauftragen" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_6" sourceRef="Activity_beauftragen" targetRef="Activity_bericht" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_7" sourceRef="Activity_bericht" targetRef="Activity_doku" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_8" sourceRef="Activity_doku" targetRef="Activity_freigeben" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_9" name="Nein" sourceRef="Gateway_g_defekt" targetRef="Activity_freigeben" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_10" sourceRef="Activity_freigeben" targetRef="Event_e" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_maschinenwartung">
+    <bpmndi:BPMNPlane id="BPMNPlane_maschinenwartung" bpmnElement="Collaboration_maschinenwartung">
+      <bpmndi:BPMNShape id="Participant_Tischlerei_di" bpmnElement="Participant_Tischlerei" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1750" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_1_di" bpmnElement="Lane_Tischlerei_1" isHorizontal="true">
+        <dc:Bounds x="190" y="60" width="1720" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_2_di" bpmnElement="Lane_Tischlerei_2" isHorizontal="true">
+        <dc:Bounds x="190" y="190" width="1720" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_s_di" bpmnElement="Event_s">
+        <dc:Bounds x="272" y="237" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_plan_di" bpmnElement="Activity_plan">
+        <dc:Bounds x="400" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_stillsetzen_di" bpmnElement="Activity_stillsetzen">
+        <dc:Bounds x="560" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_wartung_di" bpmnElement="Activity_wartung">
+        <dc:Bounds x="720" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_g_defekt_di" bpmnElement="Gateway_g_defekt" isMarkerVisible="true">
+        <dc:Bounds x="905" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_beauftragen_di" bpmnElement="Activity_beauftragen">
+        <dc:Bounds x="1040" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_bericht_di" bpmnElement="Activity_bericht">
+        <dc:Bounds x="1200" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_doku_di" bpmnElement="Activity_doku">
+        <dc:Bounds x="1360" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_freigeben_di" bpmnElement="Activity_freigeben">
+        <dc:Bounds x="1520" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_e_di" bpmnElement="Event_e">
+        <dc:Bounds x="1712" y="107" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_1_di" bpmnElement="Flow_Tischlerei_1">
+        <di:waypoint x="308" y="255" />
+        <di:waypoint x="400" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_2_di" bpmnElement="Flow_Tischlerei_2">
+        <di:waypoint x="500" y="255" />
+        <di:waypoint x="530" y="255" />
+        <di:waypoint x="530" y="125" />
+        <di:waypoint x="560" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_3_di" bpmnElement="Flow_Tischlerei_3">
+        <di:waypoint x="660" y="125" />
+        <di:waypoint x="690" y="125" />
+        <di:waypoint x="690" y="255" />
+        <di:waypoint x="720" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_4_di" bpmnElement="Flow_Tischlerei_4">
+        <di:waypoint x="820" y="255" />
+        <di:waypoint x="905" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_5_di" bpmnElement="Flow_Tischlerei_5">
+        <di:waypoint x="955" y="255" />
+        <di:waypoint x="1040" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_6_di" bpmnElement="Flow_Tischlerei_6">
+        <di:waypoint x="1140" y="255" />
+        <di:waypoint x="1200" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_7_di" bpmnElement="Flow_Tischlerei_7">
+        <di:waypoint x="1300" y="255" />
+        <di:waypoint x="1360" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_8_di" bpmnElement="Flow_Tischlerei_8">
+        <di:waypoint x="1460" y="255" />
+        <di:waypoint x="1490" y="255" />
+        <di:waypoint x="1490" y="125" />
+        <di:waypoint x="1520" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_9_di" bpmnElement="Flow_Tischlerei_9">
+        <di:waypoint x="930" y="230" />
+        <di:waypoint x="930" y="125" />
+        <di:waypoint x="1520" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_10_di" bpmnElement="Flow_Tischlerei_10">
+        <di:waypoint x="1620" y="125" />
+        <di:waypoint x="1712" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Dienstleister_di" bpmnElement="Participant_Dienstleister" isHorizontal="true">
+        <dc:Bounds x="160" y="370" width="1750" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="MessageFlow_1_di" bpmnElement="MessageFlow_1">
+        <di:waypoint x="1090" y="295" />
+        <di:waypoint x="1090" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_2_di" bpmnElement="MessageFlow_2">
+        <di:waypoint x="1250" y="370" />
+        <di:waypoint x="1250" y="295" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

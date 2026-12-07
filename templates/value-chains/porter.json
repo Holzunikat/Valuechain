@@ -1,0 +1,51 @@
+{
+  "name": "Porter-Wertschöpfungskette (Original)",
+  "description": "Klassische Wertkette nach Michael E. Porter mit fünf primären und vier unterstützenden Aktivitäten.",
+  "activities": [
+    {
+      "name": "Unternehmensinfrastruktur",
+      "type": "supporting",
+      "color": "#e2e8f0"
+    },
+    {
+      "name": "Personalwirtschaft",
+      "type": "supporting",
+      "color": "#e7e5e4"
+    },
+    {
+      "name": "Technologieentwicklung",
+      "type": "supporting",
+      "color": "#dbeafe"
+    },
+    {
+      "name": "Beschaffung",
+      "type": "supporting",
+      "color": "#dcfce7"
+    },
+    {
+      "name": "Eingangslogistik",
+      "type": "primary",
+      "color": "#fef3c7"
+    },
+    {
+      "name": "Operationen",
+      "type": "primary",
+      "color": "#fde68a"
+    },
+    {
+      "name": "Ausgangslogistik",
+      "type": "primary",
+      "color": "#fed7aa"
+    },
+    {
+      "name": "Marketing und Vertrieb",
+      "type": "primary",
+      "color": "#fecaca"
+    },
+    {
+      "name": "Kundendienst",
+      "type": "primary",
+      "color": "#e9d5ff"
+    }
+  ]
+}

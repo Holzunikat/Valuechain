@@ -1,0 +1,338 @@
+{
+  "diagrams": [
+    {
+      "key": "kundenanfrage",
+      "file": "kundenanfrage.bpmn",
+      "name": "Kundenanfrage bis Auftragsbestätigung",
+      "description": "Vom ersten Kundenkontakt über Beratung, Aufmaß und Angebot bis zur Auftragsbestätigung.",
+      "links": [
+        {
+          "activity": "Marketing und Vertrieb",
+          "process": "Kundenanfrage"
+        },
+        {
+          "activity": "Marketing und Vertrieb",
+          "process": "Angebotserstellung"
+        },
+        {
+          "activity": "Marketing und Vertrieb",
+          "process": "Auftragsbestätigung"
+        }
+      ],
+      "metadata": {
+        "Activity_kalkulation": {
+          "responsible": "Vertrieb",
+          "software": "Kalkulationssoftware, Branchensoftware",
+          "processingTime": "2–4 h",
+          "description": "Material, Fertigungszeiten, Montage und Zuschläge kalkulieren."
+        },
+        "Activity_aufmass": {
+          "responsible": "Planung",
+          "tools": "Laser-Entfernungsmesser, Zollstock, Wasserwaage",
+          "processingTime": "1–2 h",
+          "waitingTime": "3–5 Tage bis Termin"
+        }
+      }
+    },
+    {
+      "key": "materialbeschaffung",
+      "file": "materialbeschaffung.bpmn",
+      "name": "Materialbeschaffung",
+      "description": "Bedarfsprüfung, Angebotseinholung, Bestellung und Rechnungsprüfung für Holz, Platten und Beschläge.",
+      "links": [
+        {
+          "activity": "Beschaffung",
+          "process": "Materialeinkauf"
+        },
+        {
+          "activity": "Beschaffung",
+          "process": "Bestellmanagement"
+        }
+      ],
+      "metadata": {
+        "Activity_auswahl": {
+          "responsible": "Einkauf",
+          "description": "Auswahl nach Preis, Lieferzeit, Qualität und Lieferantenbewertung.",
+          "software": "ERP / Branchensoftware"
+        }
+      }
+    },
+    {
+      "key": "wareneingang",
+      "file": "wareneingang.bpmn",
+      "name": "Wareneingangskontrolle",
+      "description": "Prüfung gelieferter Materialien auf Menge, Maße, Holzfeuchte und Transportschäden.",
+      "links": [
+        {
+          "activity": "Eingangslogistik",
+          "process": "Wareneingangskontrolle"
+        },
+        {
+          "activity": "Eingangslogistik",
+          "process": "Wareneingang"
+        }
+      ],
+      "metadata": {
+        "Activity_pruefen": {
+          "responsible": "Qualitätskontrolle",
+          "tools": "Holzfeuchtemessgerät, Messschieber, Maßband",
+          "qc": {
+            "criteria": "Abmessungen, Stückzahl, Holzfeuchte, Oberflächenqualität",
+            "targetValues": "Holzfeuchte 8–10 %",
+            "tolerances": "Plattenstärke ± 0,3 mm",
+            "instruments": "Holzfeuchtemessgerät, Messschieber",
+            "releaseCriteria": "Alle Kriterien innerhalb der Toleranz"
+          },
+          "checklist": [
+            {
+              "id": "c1",
+              "text": "Stückzahl laut Lieferschein"
+            },
+            {
+              "id": "c2",
+              "text": "Maße stichprobenartig geprüft"
+            },
+            {
+              "id": "c3",
+              "text": "Holzfeuchte gemessen"
+            },
+            {
+              "id": "c4",
+              "text": "Keine Transportschäden"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "arbeitsvorbereitung",
+      "file": "arbeitsvorbereitung.bpmn",
+      "name": "Arbeitsvorbereitung",
+      "description": "Technische Planung, Stücklisten, CNC-Programme und Materialdisposition bis zur Produktionsfreigabe.",
+      "links": [
+        {
+          "activity": "Produktion",
+          "process": "Arbeitsvorbereitung"
+        }
+      ],
+      "metadata": {
+        "Activity_cad": {
+          "responsible": "Planung",
+          "software": "CAD/CAM-System",
+          "processingTime": "4–16 h"
+        },
+        "Activity_beschaffung": {
+          "linkedDiagramKey": "materialbeschaffung",
+          "description": "Ruft den Prozess „Materialbeschaffung\" auf."
+        }
+      }
+    },
+    {
+      "key": "moebelproduktion",
+      "file": "moebelproduktion.bpmn",
+      "name": "Möbelproduktion",
+      "description": "Fertigung vom Zuschnitt über CNC-Bearbeitung, Verleimung und Oberfläche bis zum Zusammenbau.",
+      "links": [
+        {
+          "activity": "Produktion",
+          "process": "Zusammenbau"
+        },
+        {
+          "activity": "Produktion",
+          "process": "Qualitätskontrolle"
+        }
+      ],
+      "metadata": {
+        "Activity_zuschnitt": {
+          "machines": "Formatkreissäge, Plattenaufteilsäge",
+          "responsible": "Maschinenraum",
+          "workInstructions": "Zuschnittliste beachten, Faserrichtung prüfen, Reststücke kennzeichnen."
+        },
+        "Activity_cnc": {
+          "machines": "CNC-Bearbeitungszentrum",
+          "software": "CAM-Software",
+          "tools": "Bohrer, Fräser, Spannmittel"
+        },
+        "Activity_kante": {
+          "machines": "Kantenanleimmaschine"
+        },
+        "Activity_oberflaeche": {
+          "materials": "Lack, Öl, Beize",
+          "machines": "Spritzkabine",
+          "risks": "Lösemitteldämpfe – Atemschutz tragen."
+        },
+        "Activity_qk": {
+          "linkedDiagramKey": "qualitaetskontrolle"
+        }
+      }
+    },
+    {
+      "key": "qualitaetskontrolle",
+      "file": "qualitaetskontrolle.bpmn",
+      "name": "Qualitätskontrolle",
+      "description": "Prüfung mit Korrekturmaßnahme und erneuter Prüfung (Prüfschleife) bis zur Freigabe.",
+      "links": [
+        {
+          "activity": "Produktion",
+          "process": "Qualitätskontrolle"
+        },
+        {
+          "activity": "Ausgangslogistik – Lieferung und Montage",
+          "process": "Endkontrolle"
+        }
+      ],
+      "metadata": {
+        "Activity_pruefung": {
+          "responsible": "Qualitätskontrolle",
+          "description": "Prüfung des Bauteils bzw. Möbels gegen Zeichnung und Kundenauftrag.",
+          "qc": {
+            "criteria": "Maßhaltigkeit, Oberflächenqualität, Funktion der Beschläge, Fugenbild",
+            "targetValues": "Maße laut Zeichnung",
+            "tolerances": "± 0,5 mm bei Korpusmaßen, Fugen ≤ 2 mm gleichmäßig",
+            "instruments": "Maßband, Messschieber, Winkel, Streiflicht",
+            "instructions": "Prüfung bei Tageslicht oder Streiflicht. Alle Türen und Auszüge betätigen.",
+            "releaseCriteria": "Alle Prüfpunkte erfüllt und dokumentiert",
+            "correctiveActions": "Nacharbeit, Austausch des Bauteils, Neueinstellung der Beschläge"
+          },
+          "checklist": [
+            {
+              "id": "q1",
+              "text": "Maße geprüft"
+            },
+            {
+              "id": "q2",
+              "text": "Oberfläche fehlerfrei"
+            },
+            {
+              "id": "q3",
+              "text": "Beschläge eingestellt"
+            },
+            {
+              "id": "q4",
+              "text": "Fugenbild gleichmäßig"
+            }
+          ]
+        },
+        "Activity_korrektur": {
+          "responsible": "Produktion",
+          "description": "Festgestellte Mängel beheben und Bauteil zur erneuten Prüfung übergeben."
+        }
+      }
+    },
+    {
+      "key": "lieferung",
+      "file": "lieferung.bpmn",
+      "name": "Lieferung und Montage",
+      "description": "Terminabstimmung, Transport, Montage beim Kunden, Endkontrolle und Übergabe.",
+      "links": [
+        {
+          "activity": "Ausgangslogistik – Lieferung und Montage",
+          "process": "Montage beim Kunden"
+        },
+        {
+          "activity": "Ausgangslogistik – Lieferung und Montage",
+          "process": "Lieferterminplanung"
+        }
+      ],
+      "metadata": {
+        "Activity_montage": {
+          "responsible": "Montageteam",
+          "tools": "Akkuschrauber, Wasserwaage, Montagematerial",
+          "processingTime": "4–8 h"
+        }
+      }
+    },
+    {
+      "key": "rechnungsstellung",
+      "file": "rechnungsstellung.bpmn",
+      "name": "Rechnungsstellung",
+      "description": "Rechnung erstellen und versenden, Zahlungseingang überwachen, bei Verzug Zahlungserinnerung.",
+      "links": [
+        {
+          "activity": "Unternehmensführung und Finanzen",
+          "process": "Rechnungsstellung"
+        },
+        {
+          "activity": "Ausgangslogistik – Lieferung und Montage",
+          "process": "Übergabe"
+        }
+      ],
+      "metadata": {
+        "Activity_rechnung": {
+          "responsible": "Buchhaltung",
+          "software": "Buchhaltungssoftware",
+          "documents": "Auftragsbestätigung, Abnahmeprotokoll, Regieberichte"
+        }
+      }
+    },
+    {
+      "key": "reklamation",
+      "file": "reklamation.bpmn",
+      "name": "Reklamationsmanagement",
+      "description": "Erfassung, Begutachtung und Bearbeitung von Kundenreklamationen.",
+      "links": [
+        {
+          "activity": "Kundenservice",
+          "process": "Reklamationsmanagement"
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "key": "maschinenwartung",
+      "file": "maschinenwartung.bpmn",
+      "name": "Maschinenwartung",
+      "description": "Planmäßige Wartung von Maschinen inkl. Beauftragung externer Servicetechniker bei Defekten.",
+      "links": [
+        {
+          "activity": "Technologie und Entwicklung",
+          "process": "Maschinenwartung"
+        },
+        {
+          "activity": "Technologie und Entwicklung",
+          "process": "Maschineninstandhaltung"
+        }
+      ],
+      "metadata": {
+        "Activity_wartung": {
+          "responsible": "Instandhaltung",
+          "machines": "Formatkreissäge, CNC-Bearbeitungszentrum, Kantenanleimmaschine, Absauganlage",
+          "tools": "Fettpresse, Drehmomentschlüssel, Reinigungsset",
+          "workInstructions": "Wartung gemäß Herstellerhandbuch. Sicherheitseinrichtungen prüfen.",
+          "checklist": [
+            {
+              "id": "w1",
+              "text": "Sägeblätter / Werkzeuge geprüft"
+            },
+            {
+              "id": "w2",
+              "text": "Führungen geschmiert"
+            },
+            {
+              "id": "w3",
+              "text": "Absaugung gereinigt"
+            },
+            {
+              "id": "w4",
+              "text": "Not-Aus getestet"
+            }
+          ],
+          "risks": "Unerwarteter Wiederanlauf – Maschine gegen Einschalten sichern."
+        }
+      }
+    }
+  ],
+  "layouts": [
+    {
+      "activity": "Produktion",
+      "process": "Qualitätskontrolle",
+      "layout": {
+        "mode": "horizontal",
+        "visible": [
+          "qualitaetskontrolle",
+          "moebelproduktion"
+        ]
+      }
+    }
+  ]
+}

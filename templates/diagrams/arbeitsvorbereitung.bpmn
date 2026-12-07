@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_arbeitsvorbereitung" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Valuechain" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_arbeitsvorbereitung">
+    <bpmn:participant id="Participant_Tischlerei" name="Tischlerei" processRef="Process_Tischlerei" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Tischlerei" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Tischlerei">
+      <bpmn:lane id="Lane_Tischlerei_1" name="Planung">
+        <bpmn:flowNodeRef>Event_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_cad</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tischlerei_2" name="Arbeitsvorbereitung">
+        <bpmn:flowNodeRef>Activity_stueckliste</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_planung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_unterlagen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tischlerei_3" name="Einkauf">
+        <bpmn:flowNodeRef>Activity_beschaffung</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_s" name="Auftrag übergeben">
+      <bpmn:outgoing>Flow_Tischlerei_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_cad" name="Technische Planung und CAD-Konstruktion">
+      <bpmn:incoming>Flow_Tischlerei_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Activity_stueckliste" name="Stückliste und CNC-Programme generieren">
+      <bpmn:incoming>Flow_Tischlerei_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="Gateway_split" name="">
+      <bpmn:incoming>Flow_Tischlerei_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Tischlerei_5</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Activity_planung" name="Produktionsplanung erstellen">
+      <bpmn:incoming>Flow_Tischlerei_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:callActivity id="Activity_beschaffung" name="Materialbeschaffung">
+      <bpmn:incoming>Flow_Tischlerei_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_7</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:parallelGateway id="Gateway_join" name="">
+      <bpmn:incoming>Flow_Tischlerei_6</bpmn:incoming>
+      <bpmn:incoming>Flow_Tischlerei_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_8</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:manualTask id="Activity_unterlagen" name="Arbeitsunterlagen bereitstellen">
+      <bpmn:incoming>Flow_Tischlerei_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tischlerei_9</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="Event_e" name="Produktion freigegeben">
+      <bpmn:incoming>Flow_Tischlerei_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Tischlerei_1" sourceRef="Event_s" targetRef="Activity_cad" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_2" sourceRef="Activity_cad" targetRef="Activity_stueckliste" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_3" sourceRef="Activity_stueckliste" targetRef="Gateway_split" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_4" sourceRef="Gateway_split" targetRef="Activity_planung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_5" sourceRef="Gateway_split" targetRef="Activity_beschaffung" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_6" sourceRef="Activity_planung" targetRef="Gateway_join" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_7" sourceRef="Activity_beschaffung" targetRef="Gateway_join" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_8" sourceRef="Gateway_join" targetRef="Activity_unterlagen" />
+    <bpmn:sequenceFlow id="Flow_Tischlerei_9" sourceRef="Activity_unterlagen" targetRef="Event_e" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_arbeitsvorbereitung">
+    <bpmndi:BPMNPlane id="BPMNPlane_arbeitsvorbereitung" bpmnElement="Collaboration_arbeitsvorbereitung">
+      <bpmndi:BPMNShape id="Participant_Tischlerei_di" bpmnElement="Participant_Tischlerei" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1430" height="390" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_1_di" bpmnElement="Lane_Tischlerei_1" isHorizontal="true">
+        <dc:Bounds x="190" y="60" width="1400" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_2_di" bpmnElement="Lane_Tischlerei_2" isHorizontal="true">
+        <dc:Bounds x="190" y="190" width="1400" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tischlerei_3_di" bpmnElement="Lane_Tischlerei_3" isHorizontal="true">
+        <dc:Bounds x="190" y="320" width="1400" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_s_di" bpmnElement="Event_s">
+        <dc:Bounds x="272" y="107" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_cad_di" bpmnElement="Activity_cad">
+        <dc:Bounds x="400" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_stueckliste_di" bpmnElement="Activity_stueckliste">
+        <dc:Bounds x="560" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_split_di" bpmnElement="Gateway_split">
+        <dc:Bounds x="745" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_planung_di" bpmnElement="Activity_planung">
+        <dc:Bounds x="880" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_beschaffung_di" bpmnElement="Activity_beschaffung">
+        <dc:Bounds x="880" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_join_di" bpmnElement="Gateway_join">
+        <dc:Bounds x="1065" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_unterlagen_di" bpmnElement="Activity_unterlagen">
+        <dc:Bounds x="1200" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_e_di" bpmnElement="Event_e">
+        <dc:Bounds x="1392" y="237" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_1_di" bpmnElement="Flow_Tischlerei_1">
+        <di:waypoint x="308" y="125" />
+        <di:waypoint x="400" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_2_di" bpmnElement="Flow_Tischlerei_2">
+        <di:waypoint x="500" y="125" />
+        <di:waypoint x="530" y="125" />
+        <di:waypoint x="530" y="255" />
+        <di:waypoint x="560" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_3_di" bpmnElement="Flow_Tischlerei_3">
+        <di:waypoint x="660" y="255" />
+        <di:waypoint x="745" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_4_di" bpmnElement="Flow_Tischlerei_4">
+        <di:waypoint x="795" y="255" />
+        <di:waypoint x="880" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_5_di" bpmnElement="Flow_Tischlerei_5">
+        <di:waypoint x="770" y="280" />
+        <di:waypoint x="770" y="385" />
+        <di:waypoint x="880" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_6_di" bpmnElement="Flow_Tischlerei_6">
+        <di:waypoint x="980" y="255" />
+        <di:waypoint x="1065" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_7_di" bpmnElement="Flow_Tischlerei_7">
+        <di:waypoint x="980" y="385" />
+        <di:waypoint x="1023" y="385" />
+        <di:waypoint x="1023" y="255" />
+        <di:waypoint x="1065" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_8_di" bpmnElement="Flow_Tischlerei_8">
+        <di:waypoint x="1115" y="255" />
+        <di:waypoint x="1200" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tischlerei_9_di" bpmnElement="Flow_Tischlerei_9">
+        <di:waypoint x="1300" y="255" />
+        <di:waypoint x="1392" y="255" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

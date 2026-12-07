@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_moebelproduktion" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Valuechain" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_moebelproduktion">
+    <bpmn:participant id="Participant_Werkstatt" name="Werkstatt" processRef="Process_Werkstatt" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Werkstatt" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Werkstatt">
+      <bpmn:lane id="Lane_Werkstatt_1" name="Arbeitsvorbereitung">
+        <bpmn:flowNodeRef>Event_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_material</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Werkstatt_2" name="Maschinenraum">
+        <bpmn:flowNodeRef>Activity_zuschnitt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_cnc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_kante</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Werkstatt_3" name="Bankraum">
+        <bpmn:flowNodeRef>Activity_verleimung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_schleifen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_montage</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Werkstatt_4" name="Oberfläche">
+        <bpmn:flowNodeRef>Activity_oberflaeche</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_trocknung</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Werkstatt_5" name="Qualitätskontrolle">
+        <bpmn:flowNodeRef>Activity_qk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_s" name="Produktionsauftrag freigegeben">
+      <bpmn:outgoing>Flow_Werkstatt_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:manualTask id="Activity_material" name="Material bereitstellen">
+      <bpmn:incoming>Flow_Werkstatt_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_2</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="Activity_zuschnitt" name="Zuschnitt">
+      <bpmn:incoming>Flow_Werkstatt_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_3</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:serviceTask id="Activity_cnc" name="CNC-Bearbeitung (Bohren und Fräsen)">
+      <bpmn:incoming>Flow_Werkstatt_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:manualTask id="Activity_kante" name="Kantenbearbeitung">
+      <bpmn:incoming>Flow_Werkstatt_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_5</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="Activity_verleimung" name="Verleimung">
+      <bpmn:incoming>Flow_Werkstatt_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_6</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="Activity_schleifen" name="Schleifen">
+      <bpmn:incoming>Flow_Werkstatt_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_7</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="Activity_oberflaeche" name="Oberflächenbehandlung">
+      <bpmn:incoming>Flow_Werkstatt_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_8</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:intermediateCatchEvent id="Event_trocknung" name="Trocknungszeit abgelaufen">
+      <bpmn:incoming>Flow_Werkstatt_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_9</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_trocknung" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:manualTask id="Activity_montage" name="Zusammenbau und Beschlagmontage">
+      <bpmn:incoming>Flow_Werkstatt_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_10</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:callActivity id="Activity_qk" name="Qualitätskontrolle">
+      <bpmn:incoming>Flow_Werkstatt_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Werkstatt_11</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="Event_e" name="Möbel fertiggestellt">
+      <bpmn:incoming>Flow_Werkstatt_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Werkstatt_1" sourceRef="Event_s" targetRef="Activity_material" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_2" sourceRef="Activity_material" targetRef="Activity_zuschnitt" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_3" sourceRef="Activity_zuschnitt" targetRef="Activity_cnc" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_4" sourceRef="Activity_cnc" targetRef="Activity_kante" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_5" sourceRef="Activity_kante" targetRef="Activity_verleimung" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_6" sourceRef="Activity_verleimung" targetRef="Activity_schleifen" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_7" sourceRef="Activity_schleifen" targetRef="Activity_oberflaeche" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_8" sourceRef="Activity_oberflaeche" targetRef="Event_trocknung" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_9" sourceRef="Event_trocknung" targetRef="Activity_montage" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_10" sourceRef="Activity_montage" targetRef="Activity_qk" />
+    <bpmn:sequenceFlow id="Flow_Werkstatt_11" sourceRef="Activity_qk" targetRef="Event_e" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_moebelproduktion">
+    <bpmndi:BPMNPlane id="BPMNPlane_moebelproduktion" bpmnElement="Collaboration_moebelproduktion">
+      <bpmndi:BPMNShape id="Participant_Werkstatt_di" bpmnElement="Participant_Werkstatt" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2070" height="650" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Werkstatt_1_di" bpmnElement="Lane_Werkstatt_1" isHorizontal="true">
+        <dc:Bounds x="190" y="60" width="2040" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Werkstatt_2_di" bpmnElement="Lane_Werkstatt_2" isHorizontal="true">
+        <dc:Bounds x="190" y="190" width="2040" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Werkstatt_3_di" bpmnElement="Lane_Werkstatt_3" isHorizontal="true">
+        <dc:Bounds x="190" y="320" width="2040" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Werkstatt_4_di" bpmnElement="Lane_Werkstatt_4" isHorizontal="true">
+        <dc:Bounds x="190" y="450" width="2040" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Werkstatt_5_di" bpmnElement="Lane_Werkstatt_5" isHorizontal="true">
+        <dc:Bounds x="190" y="580" width="2040" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_s_di" bpmnElement="Event_s">
+        <dc:Bounds x="272" y="107" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_material_di" bpmnElement="Activity_material">
+        <dc:Bounds x="400" y="85" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_zuschnitt_di" bpmnElement="Activity_zuschnitt">
+        <dc:Bounds x="560" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_cnc_di" bpmnElement="Activity_cnc">
+        <dc:Bounds x="720" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_kante_di" bpmnElement="Activity_kante">
+        <dc:Bounds x="880" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_verleimung_di" bpmnElement="Activity_verleimung">
+        <dc:Bounds x="1040" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_schleifen_di" bpmnElement="Activity_schleifen">
+        <dc:Bounds x="1200" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_oberflaeche_di" bpmnElement="Activity_oberflaeche">
+        <dc:Bounds x="1360" y="475" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_trocknung_di" bpmnElement="Event_trocknung">
+        <dc:Bounds x="1552" y="497" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_montage_di" bpmnElement="Activity_montage">
+        <dc:Bounds x="1680" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_qk_di" bpmnElement="Activity_qk">
+        <dc:Bounds x="1840" y="605" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_e_di" bpmnElement="Event_e">
+        <dc:Bounds x="2032" y="627" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_1_di" bpmnElement="Flow_Werkstatt_1">
+        <di:waypoint x="308" y="125" />
+        <di:waypoint x="400" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_2_di" bpmnElement="Flow_Werkstatt_2">
+        <di:waypoint x="500" y="125" />
+        <di:waypoint x="530" y="125" />
+        <di:waypoint x="530" y="255" />
+        <di:waypoint x="560" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_3_di" bpmnElement="Flow_Werkstatt_3">
+        <di:waypoint x="660" y="255" />
+        <di:waypoint x="720" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_4_di" bpmnElement="Flow_Werkstatt_4">
+        <di:waypoint x="820" y="255" />
+        <di:waypoint x="880" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_5_di" bpmnElement="Flow_Werkstatt_5">
+        <di:waypoint x="980" y="255" />
+        <di:waypoint x="1010" y="255" />
+        <di:waypoint x="1010" y="385" />
+        <di:waypoint x="1040" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_6_di" bpmnElement="Flow_Werkstatt_6">
+        <di:waypoint x="1140" y="385" />
+        <di:waypoint x="1200" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_7_di" bpmnElement="Flow_Werkstatt_7">
+        <di:waypoint x="1300" y="385" />
+        <di:waypoint x="1330" y="385" />
+        <di:waypoint x="1330" y="515" />
+        <di:waypoint x="1360" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_8_di" bpmnElement="Flow_Werkstatt_8">
+        <di:waypoint x="1460" y="515" />
+        <di:waypoint x="1552" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_9_di" bpmnElement="Flow_Werkstatt_9">
+        <di:waypoint x="1588" y="515" />
+        <di:waypoint x="1634" y="515" />
+        <di:waypoint x="1634" y="385" />
+        <di:waypoint x="1680" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_10_di" bpmnElement="Flow_Werkstatt_10">
+        <di:waypoint x="1780" y="385" />
+        <di:waypoint x="1810" y="385" />
+        <di:waypoint x="1810" y="645" />
+        <di:waypoint x="1840" y="645" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Werkstatt_11_di" bpmnElement="Flow_Werkstatt_11">
+        <di:waypoint x="1940" y="645" />
+        <di:waypoint x="2032" y="645" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

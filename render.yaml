@@ -1,0 +1,32 @@
+# Render Blueprint – https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: valuechain
+    runtime: node
+    plan: starter            # persistent disks require a paid instance
+    region: frankfurt
+    numInstances: 1          # SQLite: exactly one instance
+    branch: main
+    autoDeployTrigger: checksPass   # deploy only after GitHub checks (CI) passed
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: valuechain-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_PATH
+        value: /var/data/valuechain.sqlite
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false          # set in Render dashboard on first deploy
+      - key: ADMIN_PASSWORD
+        sync: false          # set in Render dashboard; remove after first login
+      - key: BACKUP_TOKEN
+        sync: false          # optional: long random value for off-site backups

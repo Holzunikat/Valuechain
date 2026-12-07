@@ -1,0 +1,37 @@
+const LABELS: Record<string, string> = {
+  'bpmn:Task': 'Aufgabe',
+  'bpmn:UserTask': 'Benutzeraufgabe',
+  'bpmn:ManualTask': 'Manuelle Aufgabe',
+  'bpmn:ServiceTask': 'Serviceaufgabe',
+  'bpmn:SendTask': 'Sendeaufgabe',
+  'bpmn:ReceiveTask': 'Empfangsaufgabe',
+  'bpmn:ScriptTask': 'Skriptaufgabe',
+  'bpmn:BusinessRuleTask': 'Geschäftsregelaufgabe',
+  'bpmn:CallActivity': 'Aufrufaktivität (Prozessreferenz)',
+  'bpmn:SubProcess': 'Teilprozess',
+  'bpmn:StartEvent': 'Startereignis',
+  'bpmn:EndEvent': 'Endereignis',
+  'bpmn:IntermediateCatchEvent': 'Zwischenereignis (empfangend)',
+  'bpmn:IntermediateThrowEvent': 'Zwischenereignis (sendend)',
+  'bpmn:BoundaryEvent': 'Angeheftetes Ereignis',
+  'bpmn:ExclusiveGateway': 'Exklusives Gateway',
+  'bpmn:ParallelGateway': 'Paralleles Gateway',
+  'bpmn:InclusiveGateway': 'Inklusives Gateway',
+  'bpmn:EventBasedGateway': 'Ereignisbasiertes Gateway',
+  'bpmn:ComplexGateway': 'Komplexes Gateway',
+  'bpmn:Participant': 'Pool',
+  'bpmn:Lane': 'Swimlane',
+  'bpmn:SequenceFlow': 'Sequenzfluss',
+  'bpmn:MessageFlow': 'Nachrichtenfluss',
+  'bpmn:Association': 'Assoziation',
+  'bpmn:DataObjectReference': 'Datenobjekt',
+  'bpmn:DataStoreReference': 'Datenspeicher',
+  'bpmn:TextAnnotation': 'Textanmerkung',
+  'bpmn:Group': 'Gruppe',
+  'bpmn:Process': 'Prozess',
+  'bpmn:Collaboration': 'Kollaboration',
+};
+
+export function typeLabel(type: string): string {
+  return LABELS[type] ?? type.replace(/^bpmn:/, '');
+}

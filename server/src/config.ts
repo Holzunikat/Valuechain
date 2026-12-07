@@ -1,0 +1,35 @@
+import path from 'node:path';
+
+export interface AppConfig {
+  env: 'development' | 'production' | 'test';
+  port: number;
+  host: string;
+  databasePath: string;
+  sessionSecret: string;
+  adminUsername?: string;
+  adminPassword?: string;
+  backupToken?: string;
+  appRoot: string;
+  secureCookies: boolean;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const mode = (env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'test' ? 'test' : 'development') as AppConfig['env'];
+  const appRoot = env.APP_ROOT ? path.resolve(env.APP_ROOT) : process.cwd();
+  const sessionSecret = env.SESSION_SECRET ?? '';
+  if (mode === 'production' && sessionSecret.length < 32) {
+    throw new Error('SESSION_SECRET muss in Produktion gesetzt sein (mindestens 32 Zeichen).');
+  }
+  return {
+    env: mode,
+    port: Number(env.PORT ?? 3000),
+    host: env.HOST ?? '0.0.0.0',
+    databasePath: env.DATABASE_PATH ?? path.join(appRoot, 'data', 'valuechain.sqlite'),
+    sessionSecret: sessionSecret || 'dev-only-insecure-session-secret-change-me',
+    adminUsername: env.ADMIN_USERNAME || undefined,
+    adminPassword: env.ADMIN_PASSWORD || undefined,
+    backupToken: env.BACKUP_TOKEN && env.BACKUP_TOKEN.length >= 32 ? env.BACKUP_TOKEN : undefined,
+    appRoot,
+    secureCookies: mode === 'production' && env.INSECURE_COOKIES !== 'true',
+  };
+}
