@@ -151,7 +151,7 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md, speic
 ## Render-Einrichtung (vom Benutzer durchzuführen)
 
 1. Render → **New → Blueprint** → Repository `Holzunikat/valuechain` wählen.
-2. Variablen setzen: `ADMIN_USERNAME` und `ADMIN_PASSWORD` (mindestens 10 Zeichen), die vier `ONEDRIVE_*`-Werte aus der Entra-App (siehe `docs/onedrive.md`). Optional `BACKUP_TOKEN` (`openssl rand -hex 32`). `SESSION_SECRET` erzeugt Render automatisch.
+2. Variablen setzen: `ADMIN_USERNAME` und `ADMIN_PASSWORD` (mindestens 10 Zeichen), die vier `S3_*`-Werte vom Backblaze-B2-Bucket (siehe `docs/speicher-s3.md`); keine `ONEDRIVE_*`-Werte gleichzeitig. Optional `BACKUP_TOKEN` (`openssl rand -hex 32`). `SESSION_SECRET` erzeugt Render automatisch.
 3. Nach dem ersten Login das Passwort in der App ändern (*Einstellungen → Konto*) und `ADMIN_PASSWORD` in Render löschen.
 4. Empfohlen: Branch-Schutz für `main` mit Pflicht-Check „CI / check“ sowie tägliche externe Sicherung mit `remote-backup.sh`.
 
