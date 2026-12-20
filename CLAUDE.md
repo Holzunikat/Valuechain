@@ -115,6 +115,7 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md, speic
 - Die Palette ist scrollbar (`.djs-palette` mit max-height und overflow-y in index.css). `fitWithPalette` berücksichtigt die Palettenbreite. Ein ResizeObserver ruft `canvas.resized()` auf.
 - Die bpmn.io-Wasserzeichen-Lizenz bleibt unverändert sichtbar und wird **nicht** abgeblendet.
 - **iPad/Touch:** diagram-js versteht nur Mausereignisse. `bpmn/touch.ts` übersetzt Ein-Finger-Gesten im Canvas in Mausereignisse (inkl. mouseover/out für Drop-Ziele, Doppeltippen = dblclick) und macht Zwei-Finger-Zoom/-Verschieben selbst. Eingabefelder und `.djs-popup` sind ausgenommen. Canvas hat `touch-action: none` (`.vc-touch-canvas`).
+- Arbeitsbereich zeigt immer **ein** Diagramm (Layout-Knöpfe auf Michaels Wunsch entfernt; `layout.mode` wird als `single` erzwungen). Kein Vorlagen-(Funken-) und kein Prüf-(Schild-)Knopf in der Diagrammleiste; QK-Schleife über Palette/Kontextmenü, Prüfung über den Reiter „Prüfung“. Seitenleiste per Pfeil ein-/ausklappbar. `fitWithPalette` rechnet mit Elementkoordinaten statt SVG-getBBox.
 - Touch-Größen über `@media (pointer: coarse)` in index.css bzw. Tailwind-Variante `pointer-coarse:`; Eingabefelder auf Touch mind. 16 px (sonst zoomt iOS). Zu jedem Drag & Drop gibt es eine Alternative per Knopf/Menü; Größenänderung nutzt Pointer Events. Menüs schließen auf `pointerdown`.
 
 ### Sicherheit
