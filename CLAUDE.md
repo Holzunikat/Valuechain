@@ -114,6 +114,8 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md, speic
   - Bestehende ausgehende Flüsse werden über das Gateway mit „Ja“ neu verbunden, sonst folgt die Aufgabe „Freigabe erteilen“.
 - Die Palette ist scrollbar (`.djs-palette` mit max-height und overflow-y in index.css). `fitWithPalette` berücksichtigt die Palettenbreite. Ein ResizeObserver ruft `canvas.resized()` auf.
 - Die bpmn.io-Wasserzeichen-Lizenz bleibt unverändert sichtbar und wird **nicht** abgeblendet.
+- **iPad/Touch:** diagram-js versteht nur Mausereignisse. `bpmn/touch.ts` übersetzt Ein-Finger-Gesten im Canvas in Mausereignisse (inkl. mouseover/out für Drop-Ziele, Doppeltippen = dblclick) und macht Zwei-Finger-Zoom/-Verschieben selbst. Eingabefelder und `.djs-popup` sind ausgenommen. Canvas hat `touch-action: none` (`.vc-touch-canvas`).
+- Touch-Größen über `@media (pointer: coarse)` in index.css bzw. Tailwind-Variante `pointer-coarse:`; Eingabefelder auf Touch mind. 16 px (sonst zoomt iOS). Zu jedem Drag & Drop gibt es eine Alternative per Knopf/Menü; Größenänderung nutzt Pointer Events. Menüs schließen auf `pointerdown`.
 
 ### Sicherheit
 

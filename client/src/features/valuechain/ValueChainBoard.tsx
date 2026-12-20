@@ -1,6 +1,6 @@
-import { useRef, useState, type DragEvent, type MouseEvent as RMouseEvent } from 'react';
+import { useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownUp, Copy, GripVertical, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDownUp, ChevronLeft, ChevronRight, Copy, GripVertical, Pencil, Trash2 } from 'lucide-react';
 import type { ActivityType, ActivityWithProcesses, ProjectSettings } from '../../../../shared/types';
 
 interface Props {
@@ -41,6 +41,16 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
     onReorder(p, s);
   };
   const toggleType = (a: ActivityWithProcesses) => move(a.id, a.activityType === 'primary' ? 'supporting' : 'primary', null);
+  /** Verschieben ohne Ziehen (Touch): eine Position nach vorne (-1) oder hinten (+1). */
+  const shift = (a: ActivityWithProcesses, dir: -1 | 1) => {
+    const list = (a.activityType === 'primary' ? primary : supporting).map((x) => x.id);
+    const i = list.indexOf(a.id);
+    const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    if (a.activityType === 'primary') onReorder(list, supporting.map((x) => x.id));
+    else onReorder(primary.map((x) => x.id), list);
+  };
 
   const dndProps = (a: ActivityWithProcesses) =>
     editMode
@@ -89,9 +99,10 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
         }
       : {};
 
-  const startResize = (e: RMouseEvent, a: ActivityWithProcesses, axis: 'x' | 'y') => {
+  const startResize = (e: RPointerEvent, a: ActivityWithProcesses, axis: 'x' | 'y') => {
     e.preventDefault();
     e.stopPropagation();
+    const pointerId = e.pointerId;
     const startX = e.clientX;
     const startY = e.clientY;
     const startW = a.displayConfig.width ?? 1;
@@ -99,42 +110,52 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
     const totalW = primary.reduce((s, p) => s + (p.displayConfig.width ?? 1), 0);
     const pxPerUnit = (primaryRow.current?.clientWidth ?? 1000) / totalW;
     let last: { width?: number; height?: number } = {};
-    const onMove = (ev: MouseEvent) => {
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       last =
         axis === 'x'
           ? { width: Math.round(Math.min(6, Math.max(0.3, startW + (ev.clientX - startX) / pxPerUnit)) * 100) / 100 }
           : { height: Math.round(Math.min(400, Math.max(40, startH + (ev.clientY - startY)))) };
       setLiveSize((s) => ({ ...s, [a.id]: last }));
     };
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       if (last.width || last.height) onResize(a, last);
       setTimeout(() => setLiveSize((s) => ({ ...s, [a.id]: {} })), 300);
     };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   const EditTools = ({ a }: { a: ActivityWithProcesses }) => (
-    <div className="flex shrink-0 items-center gap-0.5 rounded-md bg-white/80 p-0.5 shadow-xs" onClick={(e) => e.stopPropagation()}>
-      <span className="cursor-grab text-slate-400" title="Ziehen zum Verschieben">
+    <div className="flex shrink-0 flex-wrap items-center gap-0.5 rounded-md bg-white/80 p-0.5 shadow-xs" onClick={(e) => e.stopPropagation()}>
+      <span className="cursor-grab text-slate-400 pointer-coarse:hidden" title="Ziehen zum Verschieben">
         <GripVertical size={15} />
       </span>
-      <button className="icon-btn h-6 w-6" title="Bearbeiten (Name, Beschreibung, Farbe)" onClick={() => onEdit(a)}>
+      <button className="icon-btn h-6 w-6 pointer-coarse:h-9 pointer-coarse:w-9" title={a.activityType === 'primary' ? 'Nach links' : 'Nach oben'} onClick={() => shift(a, -1)}>
+        <ChevronLeft size={13} className={a.activityType === 'primary' ? '' : 'rotate-90'} />
+      </button>
+      <button className="icon-btn h-6 w-6 pointer-coarse:h-9 pointer-coarse:w-9" title={a.activityType === 'primary' ? 'Nach rechts' : 'Nach unten'} onClick={() => shift(a, 1)}>
+        <ChevronRight size={13} className={a.activityType === 'primary' ? '' : 'rotate-90'} />
+      </button>
+      <button className="icon-btn h-6 w-6 pointer-coarse:h-9 pointer-coarse:w-9" title="Bearbeiten (Name, Beschreibung, Farbe)" onClick={() => onEdit(a)}>
         <Pencil size={13} />
       </button>
-      <button className="icon-btn h-6 w-6" title="Duplizieren" onClick={() => onDuplicate(a)}>
+      <button className="icon-btn h-6 w-6 pointer-coarse:h-9 pointer-coarse:w-9" title="Duplizieren" onClick={() => onDuplicate(a)}>
         <Copy size={13} />
       </button>
       <button
-        className="icon-btn h-6 w-6"
+        className="icon-btn h-6 w-6 pointer-coarse:h-9 pointer-coarse:w-9"
         title={a.activityType === 'primary' ? 'Zu unterstützenden Aktivitäten verschieben' : 'Zu primären Aktivitäten verschieben'}
         onClick={() => toggleType(a)}
       >
         <ArrowDownUp size={13} />
       </button>
-      <button className="icon-btn h-6 w-6 hover:text-red-600" title="Löschen" onClick={() => onDelete(a)}>
+      <button className="icon-btn h-6 w-6 pointer-coarse:h-9 pointer-coarse:w-9 hover:text-red-600" title="Löschen" onClick={() => onDelete(a)}>
         <Trash2 size={13} />
       </button>
     </div>
@@ -146,7 +167,7 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
         <button
           key={p.id}
           disabled={editMode}
-          className={`truncate text-left text-xs text-slate-700 hover:text-brand-800 hover:underline disabled:no-underline ${
+          className={`truncate text-left text-xs text-slate-700 hover:text-brand-800 hover:underline disabled:no-underline pointer-coarse:py-1 pointer-coarse:text-sm ${
             inline ? 'rounded border border-black/5 bg-white/60 px-1.5 py-0.5' : ''
           }`}
           title={`${p.name} öffnen${p.diagramCount ? ` (${p.diagramCount} Diagramm${p.diagramCount > 1 ? 'e' : ''})` : ''}`}
@@ -190,7 +211,7 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
                 <div className="flex w-56 shrink-0 items-center gap-2 border-r border-black/10 px-3 py-2">
                   <span className="text-sm font-semibold leading-tight text-slate-800">{a.name}</span>
                 </div>
-                <div className={`min-w-0 flex-1 overflow-hidden px-3 py-2 ${editMode ? "pr-40" : ""}`}>
+                <div className={`min-w-0 flex-1 overflow-hidden px-3 py-2 ${editMode ? "pr-52 pointer-coarse:pr-80" : ""}`}>
                   <ProcessLinks a={a} max={14} inline />
                 </div>
                 {editMode && (
@@ -200,9 +221,9 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
                 )}
                 {editMode && (
                   <div
-                    className="absolute -bottom-1 left-0 right-0 h-2 cursor-row-resize"
+                    className="absolute -bottom-1 left-0 right-0 h-2 cursor-row-resize touch-none pointer-coarse:-bottom-2 pointer-coarse:h-5"
                     title="Höhe ändern"
-                    onMouseDown={(e) => startResize(e, a, 'y')}
+                    onPointerDown={(e) => startResize(e, a, 'y')}
                     onClick={(e) => e.stopPropagation()}
                   />
                 )}
@@ -246,9 +267,9 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
                 </div>
                 {editMode && (
                   <div
-                    className="absolute -right-1 bottom-0 top-0 z-10 w-2 cursor-col-resize hover:bg-brand-500/30"
+                    className="absolute -right-1 bottom-0 top-0 z-10 w-2 cursor-col-resize touch-none hover:bg-brand-500/30 pointer-coarse:-right-2.5 pointer-coarse:w-5 pointer-coarse:bg-brand-500/15"
                     title="Breite ändern"
-                    onMouseDown={(e) => startResize(e, a, 'x')}
+                    onPointerDown={(e) => startResize(e, a, 'x')}
                   />
                 )}
               </div>

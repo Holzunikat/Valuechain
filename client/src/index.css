@@ -14,7 +14,11 @@
 }
 
 html, body, #root { height: 100%; }
-body { color: #0f172a; -webkit-font-smoothing: antialiased; }
+body { color: #0f172a; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+/* iPad: Höhe ohne die Safari-Leisten, kein Gummiband-Scrollen der ganzen Seite */
+@supports (height: 100dvh) { html, body, #root { height: 100dvh; } }
+html, body { overscroll-behavior: none; }
+#root { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 
 @layer components {
 .btn { @apply inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50; }
@@ -28,9 +32,33 @@ body { color: #0f172a; -webkit-font-smoothing: antialiased; }
 .menu { @apply absolute z-50 min-w-48 rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg; }
 .menu-item { @apply flex w-full items-center gap-2 px-3 py-1.5 text-left text-slate-700 hover:bg-slate-100 disabled:opacity-40; }
 
+/* Touch-Geräte (iPad): größere Tippflächen */
+@media (pointer: coarse) {
+  .btn, .btn-primary, .btn-danger, .btn-ghost { @apply min-h-10 px-3; }
+  .icon-btn { @apply h-10 w-10; }
+  .menu-item { @apply py-2.5; }
+  .menu { @apply max-h-[70vh] overflow-y-auto; }
+  .input { @apply py-2; }
+}
+
+}
+
+/* Touch-Geräte: Eingabefelder mit mind. 16 px, sonst zoomt iOS beim Antippen in die Seite */
+@media (pointer: coarse) {
+  input, textarea, select, .djs-direct-editing-parent { font-size: 16px !important; }
 }
 
 /* bpmn-js adjustments */
+.vc-touch-canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  .djs-palette .entry { width: 52px !important; height: 52px !important; line-height: 52px !important; font-size: 34px !important; }
+  .djs-palette { width: 54px !important; }
+  .djs-palette.two-column.open { width: 108px !important; }
+  .djs-context-pad { width: 120px !important; }
+  .djs-popup .entry { padding-top: 10px !important; padding-bottom: 10px !important; }
+  .djs-context-pad .entry { width: 34px !important; height: 34px !important; line-height: 34px !important; font-size: 28px !important; margin: 0 4px 4px 0 !important; }
+  .djs-context-pad .group { margin-bottom: 6px; }
+}
 .bjs-container { background: #fff; }
 .djs-palette { max-height: calc(100% - 40px); overflow-y: auto; overflow-x: hidden; border-radius: 6px; border-color: #e2e8f0 !important; background: #fff !important; }
 .djs-palette .entry.vc-qc-entry::before { content: "QK"; font: 700 11px/1 var(--font-sans); color: #0f766e; }

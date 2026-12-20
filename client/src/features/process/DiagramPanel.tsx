@@ -54,7 +54,7 @@ export function DiagramPanel({
   return (
     <div className={`flex h-full min-h-0 flex-col bg-white ${focused ? 'ring-1 ring-inset ring-brand-500/40' : ''}`} data-testid="diagram-panel">
       {showHeader && (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-slate-200 bg-slate-50/80 px-2">
+        <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50/80 px-2 pointer-coarse:min-h-11">
           <button className="flex min-w-0 items-center gap-1 truncate text-sm font-medium text-slate-800 hover:underline" title="Umbenennen" onClick={() => actions.rename(diagram)}>
             <span className="truncate">{diagram.name}</span>
           </button>
@@ -67,7 +67,7 @@ export function DiagramPanel({
             {st === 'saved' ? <CheckCircle2 size={12} /> : <Circle size={10} fill="currentColor" />}
             <span className="hidden xl:inline">{SAVE_STATUS_LABEL[st]}</span>
           </span>
-          <div className="ml-auto flex shrink-0 items-center">
+          <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end">
             <button className="icon-btn" title="Rückgängig (Strg+Z)" onClick={() => api?.undo()}>
               <Undo2 size={14} />
             </button>

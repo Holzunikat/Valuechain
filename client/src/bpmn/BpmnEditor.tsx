@@ -6,6 +6,7 @@ import { api, ApiError, errorMessage } from '../api/client';
 import { translateModule } from './translate';
 import { createVcConfig, createVcModule, type ModelingMode, type VcConfig } from './vcModule';
 import { validateElements } from './validation';
+import { enableTouch } from './touch';
 import type { EditorApi, SaveStatus, SelectedElement } from './editorApi';
 
 const AUTOSAVE_MS = 1200;
@@ -344,12 +345,14 @@ export function BpmnEditor({ diagramId, mode, onApi, onSelect, onStatus, onFocus
       }
     });
     ro.observe(containerRef.current!);
+    const disableTouch = enableTouch(containerRef.current!, () => modelerRef.current);
     load().then(() => {
       if (initialElementId) setTimeout(() => apiObj.selectElement(initialElementId), 50);
     });
 
     return () => {
       ro.disconnect();
+      disableTouch();
       cbs.current.onApi(diagramId, null);
       if (timer.current) clearTimeout(timer.current);
       if (draftTimer.current) clearTimeout(draftTimer.current);
@@ -403,7 +406,7 @@ export function BpmnEditor({ diagramId, mode, onApi, onSelect, onStatus, onFocus
 
   return (
     <div className="relative h-full w-full" onMouseDown={() => cbs.current.onFocus?.(diagramId)}>
-      <div ref={containerRef} className="h-full w-full" data-testid="bpmn-canvas" />
+      <div ref={containerRef} className="vc-touch-canvas h-full w-full" data-testid="bpmn-canvas" />
       {loadError && (
         <div className="absolute inset-x-4 top-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           Diagramm konnte nicht geladen werden: {loadError}{' '}

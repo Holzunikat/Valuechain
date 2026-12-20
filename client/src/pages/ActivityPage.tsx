@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowRightLeft, Copy, FilePlus2, GripVertical, LayoutGrid, Link2, List, MoreHorizontal, Pencil, Plus, Search, Trash2, Workflow } from 'lucide-react';
+import { ArrowDown, ArrowRightLeft, ArrowUp, Copy, FilePlus2, GripVertical, LayoutGrid, Link2, List, MoreHorizontal, Pencil, Plus, Search, Trash2, Workflow } from 'lucide-react';
 import type { ProcessSummary, ValueChainActivity } from '../../../shared/types';
 import { api, errorMessage } from '../api/client';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -89,6 +89,17 @@ export function ActivityPage() {
     run(() => api.put(`/api/activities/${activity.id}/process-order`, { ids }));
   };
 
+  /** Verschieben ohne Ziehen (Touch). */
+  const shift = (id: string, dir: -1 | 1) => {
+    const ids = processes.map((p) => p.id);
+    const i = ids.indexOf(id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    setProcesses(ids.map((x) => processes.find((p) => p.id === x)!));
+    run(() => api.put(`/api/activities/${activity.id}/process-order`, { ids }));
+  };
+
   const dnd = (p: ProcessSummary) =>
     reorderable
       ? {
@@ -115,6 +126,12 @@ export function ActivityPage() {
           <MenuItem icon={<Pencil size={14} />} onClick={() => { close(); setEditing(p); }}>Bearbeiten / Umbenennen</MenuItem>
           <MenuItem icon={<Copy size={14} />} onClick={() => { close(); run(() => api.post(`/api/processes/${p.id}/duplicate`), 'Prozess dupliziert.'); }}>Duplizieren</MenuItem>
           <MenuItem icon={<ArrowRightLeft size={14} />} onClick={() => { close(); setMoving(p); }}>In andere Aktivität verschieben</MenuItem>
+          {reorderable && (
+            <>
+              <MenuItem icon={<ArrowUp size={14} />} disabled={processes[0]?.id === p.id} onClick={() => { close(); shift(p.id, -1); }}>Nach vorne verschieben</MenuItem>
+              <MenuItem icon={<ArrowDown size={14} />} disabled={processes[processes.length - 1]?.id === p.id} onClick={() => { close(); shift(p.id, 1); }}>Nach hinten verschieben</MenuItem>
+            </>
+          )}
           <MenuSeparator />
           <MenuItem icon={<FilePlus2 size={14} />} onClick={async () => {
             close();
@@ -161,7 +178,7 @@ export function ActivityPage() {
           <div className="flex items-center gap-2">
             <div className="relative">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input className="input w-56 pl-8" placeholder="Prozesse filtern …" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input w-56 pl-8 pointer-coarse:w-44" placeholder="Prozesse filtern …" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <div className="flex rounded-md border border-slate-300 bg-white p-0.5">
               <button className={`icon-btn ${view === 'cards' ? 'bg-slate-100 text-slate-900' : ''}`} title="Kartenansicht" onClick={() => setViewPersist('cards')}>
@@ -194,7 +211,7 @@ export function ActivityPage() {
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-sm font-semibold text-slate-900">{p.name}</h3>
                   <div onClick={(e) => e.stopPropagation()} className="flex items-center">
-                    {reorderable && <GripVertical size={14} className="cursor-grab text-slate-300 opacity-0 group-hover:opacity-100" />}
+                    {reorderable && <GripVertical size={14} className="cursor-grab text-slate-300 opacity-0 group-hover:opacity-100 pointer-coarse:hidden" />}
                     {actions(p)}
                   </div>
                 </div>
@@ -227,7 +244,7 @@ export function ActivityPage() {
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((p) => (
                   <tr key={p.id} {...dnd(p)} onClick={() => navigate(`/prozess/${p.id}`)} className={`cursor-pointer hover:bg-slate-50 ${dragId === p.id ? 'opacity-40' : ''}`}>
-                    <td className="pl-2 text-slate-300">{reorderable && <GripVertical size={14} className="cursor-grab" />}</td>
+                    <td className="pl-2 text-slate-300">{reorderable && <GripVertical size={14} className="cursor-grab pointer-coarse:hidden" />}</td>
                     <td className="px-3 py-2">
                       <div className="font-medium text-slate-900">{p.name}</div>
                       {p.description && <div className="line-clamp-1 text-xs text-slate-500">{p.description}</div>}
