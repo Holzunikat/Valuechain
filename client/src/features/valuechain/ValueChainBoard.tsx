@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownUp, ChevronLeft, ChevronRight, Copy, GripVertical, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDownUp, ChevronLeft, ChevronRight, Copy, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { ActivityType, ActivityWithProcesses, ProjectSettings } from '../../../../shared/types';
 
 interface Props {
@@ -12,11 +12,13 @@ interface Props {
   onDuplicate: (a: ActivityWithProcesses) => void;
   onDelete: (a: ActivityWithProcesses) => void;
   onResize: (a: ActivityWithProcesses, cfg: { width?: number; height?: number }) => void;
+  /** Neue Aktivität in der Zeile anlegen (immer sichtbares +). */
+  onAdd: (type: ActivityType) => void;
 }
 
 const MAX_PROCESSES_PRIMARY = 20;
 
-export function ValueChainBoard({ activities, settings, editMode, onReorder, onEdit, onDuplicate, onDelete, onResize }: Props) {
+export function ValueChainBoard({ activities, settings, editMode, onReorder, onEdit, onDuplicate, onDelete, onResize, onAdd }: Props) {
   const navigate = useNavigate();
   const supporting = activities.filter((a) => a.activityType === 'supporting').sort((a, b) => a.displayOrder - b.displayOrder);
   const primary = activities.filter((a) => a.activityType === 'primary').sort((a, b) => a.displayOrder - b.displayOrder);
@@ -161,6 +163,38 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
     </div>
   );
 
+  const RowLabel = ({ type, label }: { type: ActivityType; label: string }) => (
+    <div className="mb-1 flex items-center gap-1.5">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</span>
+      <button
+        className="icon-btn h-6 w-6 rounded-full border border-slate-300 bg-white text-brand-700 hover:border-brand-600 hover:bg-brand-50 pointer-coarse:h-9 pointer-coarse:w-9"
+        title={type === 'primary' ? 'Primäre Aktivität hinzufügen' : 'Unterstützende Aktivität hinzufügen'}
+        aria-label={type === 'primary' ? 'Primäre Aktivität hinzufügen' : 'Unterstützende Aktivität hinzufügen'}
+        onClick={() => onAdd(type)}
+        data-testid={`add-${type}`}
+      >
+        <Plus size={14} />
+      </button>
+    </div>
+  );
+
+  /** Bearbeiten-Stift, der auch außerhalb des Bearbeitungsmodus sichtbar ist. */
+  const QuickEdit = ({ a }: { a: ActivityWithProcesses }) =>
+    editMode ? null : (
+      <button
+        className="icon-btn h-6 w-6 shrink-0 text-slate-500 hover:bg-white/70 pointer-coarse:h-9 pointer-coarse:w-9"
+        title={`„${a.name}" bearbeiten`}
+        aria-label={`${a.name} bearbeiten`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onEdit(a);
+        }}
+        data-testid="activity-edit"
+      >
+        <Pencil size={13} />
+      </button>
+    );
+
   const ProcessLinks = ({ a, max, inline }: { a: ActivityWithProcesses; max: number; inline?: boolean }) => (
     <div className={inline ? 'flex flex-wrap gap-x-1 gap-y-1' : 'flex flex-col gap-0.5'}>
       {a.processes.slice(0, max).map((p) => (
@@ -188,7 +222,7 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
   return (
     <div className="flex gap-0" data-testid="value-chain">
       <div className="min-w-0 flex-1">
-        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{settings.supportingLabel || 'Unterstützende Aktivitäten'}</div>
+        <RowLabel type="supporting" label={settings.supportingLabel || 'Unterstützende Aktivitäten'} />
         <div
           className={`flex flex-col gap-1.5 rounded-lg ${dropHint === 'zone-supporting' ? 'bg-brand-50 outline-2 outline-dashed outline-brand-500' : ''}`}
           style={{ minHeight: editMode ? 48 : undefined }}
@@ -208,8 +242,9 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
                 title={a.description || a.name}
                 data-testid="activity-supporting"
               >
-                <div className="flex w-56 shrink-0 items-center gap-2 border-r border-black/10 px-3 py-2">
+                <div className="flex w-56 shrink-0 items-center justify-between gap-2 border-r border-black/10 px-3 py-2">
                   <span className="text-sm font-semibold leading-tight text-slate-800">{a.name}</span>
+                  <QuickEdit a={a} />
                 </div>
                 <div className={`min-w-0 flex-1 overflow-hidden px-3 py-2 ${editMode ? "pr-52 pointer-coarse:pr-80" : ""}`}>
                   <ProcessLinks a={a} max={14} inline />
@@ -233,7 +268,9 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
           {supporting.length === 0 && <div className="rounded-md border border-dashed border-slate-300 p-3 text-center text-xs text-slate-400">Keine unterstützenden Aktivitäten</div>}
         </div>
 
-        <div className="mb-1 mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{settings.primaryLabel || 'Primäre Aktivitäten'}</div>
+        <div className="mt-4">
+          <RowLabel type="primary" label={settings.primaryLabel || 'Primäre Aktivitäten'} />
+        </div>
         <div
           ref={primaryRow}
           className={`flex min-h-64 gap-0 rounded-lg ${dropHint === 'zone-primary' ? 'bg-brand-50 outline-2 outline-dashed outline-brand-500' : ''}`}
@@ -255,6 +292,7 @@ export function ValueChainBoard({ activities, settings, editMode, onReorder, onE
                 >
                   <div className="mb-2 flex items-start justify-between gap-1">
                     <span className="text-sm font-semibold leading-tight text-slate-800">{a.name}</span>
+                    <QuickEdit a={a} />
                   </div>
                   {editMode && (
                     <div className="mb-2">

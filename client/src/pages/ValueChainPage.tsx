@@ -98,6 +98,24 @@ export function ValueChainPage() {
     if (ok) run(() => api.post(`/api/projects/${project.id}/value-chain/template`, { template: t.id }), `Vorlage „${t.name}" geladen.`);
   };
 
+  const deleteActivity = async (a: ActivityWithProcesses): Promise<boolean> => {
+    const ok = await confirm({
+      title: 'Aktivität löschen',
+      message: (
+        <>
+          <p>
+            Aktivität <b>{a.name}</b> mit {a.processes.length} Prozess{a.processes.length === 1 ? '' : 'en'} löschen?
+          </p>
+          <p className="mt-2 text-slate-500">Verknüpfte BPMN-Diagramme werden nicht gelöscht und bleiben in der Prozessbibliothek verfügbar.</p>
+        </>
+      ),
+      confirmLabel: 'Löschen',
+      danger: true,
+    });
+    if (ok) await run(() => api.del(`/api/activities/${a.id}`), 'Aktivität gelöscht.');
+    return ok;
+  };
+
   const toggleMargin = () =>
     run(async () => {
       await api.patch(`/api/projects/${project.id}`, { settings: { showMargin: project.settings.showMargin === false } });
@@ -172,23 +190,9 @@ export function ValueChainPage() {
             onReorder={reorder}
             onEdit={(a) => setDialog({ mode: 'edit', activity: a })}
             onDuplicate={(a) => run(() => api.post(`/api/activities/${a.id}/duplicate`), `„${a.name}" dupliziert.`)}
-            onDelete={async (a) => {
-              const ok = await confirm({
-                title: 'Aktivität löschen',
-                message: (
-                  <>
-                    <p>
-                      Aktivität <b>{a.name}</b> mit {a.processes.length} Prozess{a.processes.length === 1 ? '' : 'en'} löschen?
-                    </p>
-                    <p className="mt-2 text-slate-500">Verknüpfte BPMN-Diagramme werden nicht gelöscht und bleiben in der Prozessbibliothek verfügbar.</p>
-                  </>
-                ),
-                confirmLabel: 'Löschen',
-                danger: true,
-              });
-              if (ok) run(() => api.del(`/api/activities/${a.id}`), 'Aktivität gelöscht.');
-            }}
+            onDelete={deleteActivity}
             onResize={(a, cfg) => run(() => api.patch(`/api/activities/${a.id}`, { displayConfig: cfg }))}
+            onAdd={(type) => setDialog({ mode: 'create', activity: { activityType: type } })}
           />
         ) : (
           <div className="text-sm text-slate-500">Wird geladen …</div>
@@ -199,6 +203,14 @@ export function ValueChainPage() {
           title={dialog.mode === 'create' ? 'Aktivität hinzufügen' : 'Aktivität bearbeiten'}
           initial={dialog.activity}
           onClose={() => setDialog(null)}
+          onDelete={
+            dialog.mode === 'edit'
+              ? async () => {
+                  const a = activities?.find((x) => x.id === dialog.activity.id);
+                  if (a && (await deleteActivity(a))) setDialog(null);
+                }
+              : undefined
+          }
           onSave={async (v) => {
             await run(() => (dialog.mode === 'create' ? api.post(`/api/projects/${project.id}/activities`, v) : api.patch(`/api/activities/${dialog.activity.id}`, v)));
           }}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ActivityType, ValueChainActivity } from '../../../../shared/types';
+import { Trash2 } from 'lucide-react';
 import { Dialog } from '../../components/Dialog';
 
 export const ACTIVITY_COLORS = ['#e2e8f0', '#e7e5e4', '#dbeafe', '#dcfce7', '#fef3c7', '#fde68a', '#fed7aa', '#fecaca', '#e9d5ff', '#cffafe', '#fce7f3', '#d1fae5'];
@@ -16,11 +17,14 @@ export function ActivityDialog({
   title,
   onClose,
   onSave,
+  onDelete,
 }: {
   initial: Partial<ValueChainActivity> & { activityType: ActivityType };
   title: string;
   onClose: () => void;
   onSave: (v: ActivityFormValues) => Promise<void>;
+  /** Nur beim Bearbeiten: Aktivität löschen. */
+  onDelete?: () => void;
 }) {
   const [v, setV] = useState<ActivityFormValues>({
     name: initial.name ?? '',
@@ -45,6 +49,11 @@ export function ActivityDialog({
       onClose={onClose}
       footer={
         <>
+          {onDelete && (
+            <button className="btn mr-auto text-red-600 hover:bg-red-50" onClick={onDelete} data-testid="activity-delete">
+              <Trash2 size={15} /> Löschen
+            </button>
+          )}
           <button className="btn" onClick={onClose}>
             Abbrechen
           </button>
