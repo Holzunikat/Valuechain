@@ -82,9 +82,22 @@ export class S3Store implements RemoteStore {
     return this.fetchFn(url, { method, headers: this.signedHeaders(method, url, body), body });
   }
 
-  private static describeError(status: number): string {
-    if (status === 401 || status === 403) return `HTTP ${status}, Schlüssel oder Bucket-Berechtigung prüfen`;
-    return `HTTP ${status}`;
+  /** Hinweise zu S3-Fehlercodes. Der Code stammt aus der XML-Antwort und enthält keine Geheimnisse. */
+  private static readonly HINTS: Record<string, string> = {
+    InvalidAccessKeyId: 'S3_ACCESS_KEY_ID (keyID) ist unbekannt. Der Master Application Key funktioniert nicht, es braucht einen eigenen Application Key',
+    SignatureDoesNotMatch: 'S3_SECRET_ACCESS_KEY (applicationKey) passt nicht zur keyID',
+    AccessDenied: 'der Application Key hat keinen Zugriff auf diesen Bucket (Bucket-Beschränkung und Read and Write prüfen)',
+    AuthorizationHeaderMalformed: 'Region passt nicht zum Endpoint (S3_ENDPOINT bzw. S3_REGION prüfen)',
+    RequestTimeTooSkewed: 'Uhrzeit des Servers weicht zu stark ab',
+  };
+
+  private static async describeError(res: Response): Promise<string> {
+    const text = res.status >= 400 ? await res.text().catch(() => '') : '';
+    const code = /<Code>([A-Za-z]+)<\/Code>/.exec(text)?.[1];
+    const hint = code ? S3Store.HINTS[code] : undefined;
+    if (code) return `HTTP ${res.status}, ${code}${hint ? `: ${hint}` : ''}`;
+    if (res.status === 401 || res.status === 403) return `HTTP ${res.status}, Schlüssel oder Bucket-Berechtigung prüfen`;
+    return `HTTP ${res.status}`;
   }
 
   async download(name: string): Promise<RemoteFile | null> {
@@ -95,14 +108,14 @@ export class S3Store implements RemoteStore {
       if (text.includes('NoSuchBucket')) throw new Error(`Objektspeicher: Bucket „${this.config.bucket}“ existiert nicht.`);
       return null;
     }
-    if (!res.ok) throw new Error(`Objektspeicher: Datei „${name}“ konnte nicht gelesen werden (${S3Store.describeError(res.status)}).`);
+    if (!res.ok) throw new Error(`Objektspeicher: Datei „${name}“ konnte nicht gelesen werden (${await S3Store.describeError(res)}).`);
     return { data: Buffer.from(await res.arrayBuffer()), etag: res.headers.get('etag') ?? '' };
   }
 
   private async currentEtag(name: string): Promise<string | null> {
     const res = await this.request('HEAD', name);
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`Objektspeicher: Datei „${name}“ konnte nicht geprüft werden (${S3Store.describeError(res.status)}).`);
+    if (!res.ok) throw new Error(`Objektspeicher: Datei „${name}“ konnte nicht geprüft werden (${await S3Store.describeError(res)}).`);
     return res.headers.get('etag') ?? '';
   }
 
@@ -115,7 +128,7 @@ export class S3Store implements RemoteStore {
       if (options.ifMatch && etag !== options.ifMatch) throw new RemoteConflictError('Die Datei im Objektspeicher wurde zwischenzeitlich geändert.');
     }
     const res = await this.request('PUT', name, data);
-    if (!res.ok) throw new Error(`Objektspeicher: Upload von „${name}“ fehlgeschlagen (${S3Store.describeError(res.status)}).`);
+    if (!res.ok) throw new Error(`Objektspeicher: Upload von „${name}“ fehlgeschlagen (${await S3Store.describeError(res)}).`);
     return { etag: res.headers.get('etag') ?? (await this.currentEtag(name)) ?? '' };
   }
 }

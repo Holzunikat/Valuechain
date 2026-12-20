@@ -70,6 +70,9 @@ describe('S3Store', () => {
     await expect(new S3Store(cfg, noBucket).download('valuechain.sqlite')).rejects.toThrow(/Bucket „mein-bucket“ existiert nicht/);
     const forbidden = (async () => new Response(null, { status: 403 })) as typeof fetch;
     await expect(new S3Store(cfg, forbidden).download('valuechain.sqlite')).rejects.toThrow(/HTTP 403, Schlüssel/);
+    const badKey = (async () =>
+      new Response('<?xml version="1.0"?><Error><Code>InvalidAccessKeyId</Code><Message>x</Message></Error>', { status: 403 })) as typeof fetch;
+    await expect(new S3Store(cfg, badKey).download('valuechain.sqlite')).rejects.toThrow(/HTTP 403, InvalidAccessKeyId: .*Master Application Key/);
   });
 });
 

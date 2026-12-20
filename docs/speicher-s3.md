@@ -61,7 +61,9 @@ Die vier Pflichtwerte gehören zusammen: Ist nur ein Teil gesetzt, startet die A
 
 | Meldung | Ursache |
 |---|---|
-| `… (HTTP 403, Schlüssel oder Bucket-Berechtigung prüfen)` | keyID oder applicationKey falsch, oder der Key hat keinen Zugriff auf diesen Bucket |
+| `HTTP 403, InvalidAccessKeyId` | keyID falsch, oder es wurde der Master Application Key verwendet (geht mit der S3-API nicht) |
+| `HTTP 403, SignatureDoesNotMatch` | applicationKey falsch kopiert (oder keyID und applicationKey vertauscht) |
+| `HTTP 403, AccessDenied` | der Application Key hat keinen Zugriff auf diesen Bucket oder nur Lesezugriff |
 | `Bucket „…“ existiert nicht` | `S3_BUCKET` falsch geschrieben oder Endpoint einer anderen Region |
 | `nur teilweise konfiguriert` | eine der vier `S3_*`-Variablen fehlt |
 | `Bitte nur einen Datenspeicher konfigurieren` | die alten `ONEDRIVE_*`-Variablen in Render löschen |
