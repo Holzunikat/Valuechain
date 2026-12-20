@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { oneDriveConfigFromEnv, type OneDriveConfig } from './services/onedrive.js';
+import { s3ConfigFromEnv, type S3Config } from './services/s3.js';
 
 export interface AppConfig {
   env: 'development' | 'production' | 'test';
@@ -14,6 +15,8 @@ export interface AppConfig {
   secureCookies: boolean;
   /** Gesetzt, wenn die Datenbank mit OneDrive synchronisiert wird (Render Free ohne Disk). */
   oneDrive?: OneDriveConfig;
+  /** Gesetzt, wenn die Datenbank mit einem S3-kompatiblen Objektspeicher (z. B. Backblaze B2) synchronisiert wird. */
+  s3?: S3Config;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -22,6 +25,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const sessionSecret = env.SESSION_SECRET ?? '';
   if (mode === 'production' && sessionSecret.length < 32) {
     throw new Error('SESSION_SECRET muss in Produktion gesetzt sein (mindestens 32 Zeichen).');
+  }
+  const oneDrive = oneDriveConfigFromEnv(env);
+  const s3 = s3ConfigFromEnv(env);
+  if (oneDrive && s3) {
+    throw new Error('Bitte nur einen Datenspeicher konfigurieren: entweder S3_* oder ONEDRIVE_*.');
   }
   return {
     env: mode,
@@ -34,6 +42,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     backupToken: env.BACKUP_TOKEN && env.BACKUP_TOKEN.length >= 32 ? env.BACKUP_TOKEN : undefined,
     appRoot,
     secureCookies: mode === 'production' && env.INSECURE_COOKIES !== 'true',
-    oneDrive: oneDriveConfigFromEnv(env),
+    oneDrive,
+    s3,
   };
 }

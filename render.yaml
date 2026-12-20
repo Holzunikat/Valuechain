@@ -3,9 +3,9 @@ services:
   - type: web
     name: valuechain
     runtime: node
-    plan: free               # keine Disk: Daten liegen in OneDrive (siehe docs/deployment.md)
+    plan: free               # keine Disk: Daten liegen in Backblaze B2 (siehe docs/speicher-s3.md)
     region: frankfurt
-    numInstances: 1          # SQLite + OneDrive-Sync: genau eine Instanz
+    numInstances: 1          # SQLite + Speicher-Sync: genau eine Instanz
     branch: main
     autoDeployTrigger: checksPass   # deploy only after GitHub checks (CI) passed
     buildCommand: npm ci --include=dev && npm run build
@@ -17,22 +17,20 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_PATH
-        value: /tmp/valuechain/valuechain.sqlite   # nur Arbeitskopie, das Original liegt in OneDrive
+        value: /tmp/valuechain/valuechain.sqlite   # nur Arbeitskopie, das Original liegt in Backblaze B2
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_USERNAME
         sync: false          # set in Render dashboard on first deploy
       - key: ADMIN_PASSWORD
         sync: false          # set in Render dashboard; remove after first login
-      - key: ONEDRIVE_TENANT_ID
-        sync: false          # Entra: Verzeichnis-ID (Mandant)
-      - key: ONEDRIVE_CLIENT_ID
-        sync: false          # Entra: Anwendungs-ID (Client)
-      - key: ONEDRIVE_CLIENT_SECRET
-        sync: false          # Entra: Wert des geheimen Clientschlüssels
-      - key: ONEDRIVE_USER
-        sync: false          # E-Mail-Adresse des OneDrive-Besitzers
-      - key: ONEDRIVE_FOLDER
-        value: Valuechain
+      - key: S3_ENDPOINT
+        sync: false          # B2: Endpoint des Buckets, z. B. s3.eu-central-003.backblazeb2.com
+      - key: S3_BUCKET
+        sync: false          # B2: Name des Buckets
+      - key: S3_ACCESS_KEY_ID
+        sync: false          # B2: keyID des Application Keys
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false          # B2: applicationKey (geheim)
       - key: BACKUP_TOKEN
         sync: false          # optional: long random value for off-site backups

@@ -15,7 +15,7 @@ import { TemplateService } from './services/templates.js';
 import { createDatabaseSnapshot, removeFileQuietly } from './services/backup.js';
 
 export interface AppOptions {
-  /** Zustand der externen Datenspeicherung (OneDrive) für den Health-Check. */
+  /** Zustand der externen Datenspeicherung (S3 oder OneDrive) für den Health-Check. */
   storageStatus?: () => { lastSuccessAt?: string; error?: string; pending: boolean };
 }
 

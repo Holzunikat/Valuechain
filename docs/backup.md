@@ -9,9 +9,9 @@ Die Server-Datenbank ist die maßgebliche Datenquelle. Browser-Speicher wird nur
 - **JSON-Projektsicherung** – Wertschöpfungskette, Unternehmensstruktur, komplette Prozessbibliothek inkl. BPMN-XML, Prozess-Diagramm-Verknüpfungen, Prozessinformationen, Elementdetails, Checklisten und Layouts. **Wiederherstellen** ersetzt den Projektinhalt vollständig (in einer Transaktion; vorher prüft der Server die Datei).
 - **Datenbanksicherung (SQLite)** – konsistenter Snapshot der gesamten Datenbank über die SQLite-Online-Backup-API (auch im laufenden Betrieb).
 
-## Automatisch in OneDrive (Render Free)
+## Automatisch im externen Speicher (Render Free)
 
-Mit OneDrive-Anbindung liegt die Datenbank ohnehin in OneDrive, zusätzlich entsteht täglich eine Kopie unter `Valuechain/sicherungen/`. Wiederherstellung siehe [onedrive.md](onedrive.md). OneDrive selbst bietet außerdem einen Versionsverlauf pro Datei.
+Mit Backblaze B2 (oder OneDrive) liegt die Datenbank ohnehin dort, zusätzlich entsteht täglich eine Kopie unter `sicherungen/`. Wiederherstellung siehe [speicher-s3.md](speicher-s3.md) bzw. [onedrive.md](onedrive.md).
 
 ## Automatisiert und außerhalb von Render (optional)
 
@@ -46,4 +46,4 @@ Für den Wechsel zwischen Instanzen ist die JSON-Projektsicherung meist einfache
 
 ## Was Daten übersteht
 
-Browser-Neuladen, Ab- und Anmelden, Server-Neustarts, Render-Redeployments und Anwendungsupdates – die Datenbank liegt in OneDrive (bzw. auf einer persistenten Disk), Migrationen sind additiv und laufen beim Start.
+Browser-Neuladen, Ab- und Anmelden, Server-Neustarts, Render-Redeployments und Anwendungsupdates – die Datenbank liegt in Backblaze B2 (bzw. auf einer persistenten Disk), Migrationen sind additiv und laufen beim Start.

@@ -18,9 +18,9 @@ export interface DatabaseSyncOptions {
 }
 
 /**
- * Hält die lokale SQLite-Datei mit einer Datei im entfernten Speicher (OneDrive) synchron.
+ * Hält die lokale SQLite-Datei mit einer Datei im entfernten Speicher (S3-Objektspeicher oder OneDrive) synchron.
  *
- * - Beim Start wird die Datei aus OneDrive geladen, bevor die Datenbank geöffnet wird.
+ * - Beim Start wird die Datei aus dem Speicher geladen, bevor die Datenbank geöffnet wird.
  * - Änderungen werden höchstens alle `minIntervalMs` als vollständiger Snapshot zurückgeschrieben.
  * - Beim Herunterfahren wird ein letzter Upload versucht.
  * - Jeder Upload prüft den eTag. Wurde die Datei zwischenzeitlich anders geändert (z. B. kurze Überlappung

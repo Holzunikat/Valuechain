@@ -4,16 +4,18 @@ import { createApp } from './app.js';
 import { bootstrap } from './bootstrap.js';
 import { DatabaseSync } from './services/dbSync.js';
 import { OneDriveStore } from './services/onedrive.js';
+import { S3Store } from './services/s3.js';
 
 async function main() {
   const config = loadConfig();
 
-  // Ohne persistente Disk (Render Free) liegt die Datenbank dauerhaft in OneDrive:
-  // vor dem Öffnen laden, Änderungen laufend zurückschreiben.
-  const sync = config.oneDrive ? new DatabaseSync(new OneDriveStore(config.oneDrive), config.databasePath) : undefined;
+  // Ohne persistente Disk (Render Free) liegt die Datenbank dauerhaft in einem externen Speicher
+  // (S3-kompatibel, z. B. Backblaze B2, oder OneDrive): vor dem Öffnen laden, Änderungen laufend zurückschreiben.
+  const remote = config.s3 ? new S3Store(config.s3) : config.oneDrive ? new OneDriveStore(config.oneDrive) : undefined;
+  const sync = remote ? new DatabaseSync(remote, config.databasePath) : undefined;
   if (sync) await sync.restore();
   else if (config.env === 'production') {
-    console.warn('Hinweis: OneDrive ist nicht konfiguriert. Daten liegen nur unter DATABASE_PATH und brauchen eine persistente Disk.');
+    console.warn('Hinweis: Kein externer Datenspeicher konfiguriert (S3_* oder ONEDRIVE_*). Daten liegen nur unter DATABASE_PATH und brauchen eine persistente Disk.');
   }
 
   // Migrationen laufen beim Start (nicht beim Build).

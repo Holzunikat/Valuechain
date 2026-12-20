@@ -8,7 +8,7 @@ Sprache der App, der Doku und der Commit-Messages: **Deutsch**.
 - **Name:** Valuechain – Business Process Manager. Logo: Hand mit Stern (`client/public/favicon.svg`, `client/src/components/Logo.tsx`).
 - **Repository:** GitHub `Holzunikat/valuechain`, Branch `main` = Produktion. Ohne ausdrücklichen Auftrag keine Pull Requests anlegen.
 - **Hosting:** Render (Blueprint `render.yaml`): Region Frankfurt, Plan **Free** (keine Disk), eine Instanz, Health-Check `/api/health`, `autoDeployTrigger: checksPass`.
-- **Datenspeicher:** SQLite-Datei in OneDrive for Business (Microsoft Graph, App-only/Client-Credentials). Beim Start laden, Änderungen ca. alle 30 s und beim Herunterfahren hochladen, eTag-Konfliktschutz, tägliche Kopie. Siehe `docs/onedrive.md`, `server/src/services/onedrive.ts`, `dbSync.ts`.
+- **Datenspeicher:** SQLite-Datei in Backblaze B2 (S3-kompatibel, eigene SigV4-Signatur ohne SDK). Beim Start laden, Änderungen ca. alle 30 s und beim Herunterfahren hochladen, eTag-Konfliktschutz, tägliche Kopie. Siehe `docs/speicher-s3.md`, `server/src/services/s3.ts`, `dbSync.ts`. OneDrive (`onedrive.ts`, `docs/onedrive.md`) bleibt als Alternative, scheiterte aber an der Entra-Administratorzustimmung.
 - **Status:** Erste vollständige Version ist fertig und gepusht (Commit „Valuechain: Business Process Manager (erste vollständige Version)“). Typecheck, Lint, 21 Tests und Build waren grün.
 - **Zweck:** Ein echtes, produktiv nutzbares Werkzeug (kein Mockup) für eine Tischlerei/ein Unternehmen, um Wertschöpfungskette und BPMN-Prozesse zu pflegen.
 
@@ -70,7 +70,7 @@ server/src/  config.ts, app.ts (helmet/CSP, Session, statische Dateien), bootstr
   db/        migrations.ts (v1 = alle Tabellen), database.ts (WAL, foreign_keys)
   repositories/  projects, activities, processes, diagrams, users, rows  ← sämtliches SQL nur hier
   routes/    auth.ts, api.ts (zod-Validierung)
-  services/  templates.ts, search.ts, backup.ts, onedrive.ts (Graph-Client), dbSync.ts (OneDrive-Sync)
+  services/  templates.ts, search.ts, backup.ts, s3.ts (S3/B2-Client), onedrive.ts (Graph-Client), dbSync.ts (Speicher-Sync)
   auth/      password.ts (scrypt), sessionStore.ts, middleware.ts (requireAuth, CSRF, Rate-Limit)
 client/src/  App.tsx, AppContext.tsx, api/client.ts, pages/, components/, lib/
   features/valuechain/  ValueChainBoard (Drag & Drop per Ref), ActivityDialog, valueChainSvg.ts
@@ -81,7 +81,7 @@ client/src/  App.tsx, AppContext.tsx, api/client.ts, pages/, components/, lib/
 templates/   value-chains/{empty,porter,carpentry}.json, diagrams/*.bpmn (10 Beispiele), examples.json
 scripts/     generate-examples.ts, reset-admin-password.mjs, backup-db.mjs, remote-backup.sh
 tests/       server/api.test.ts, server/persistence.test.ts, client/validation.test.ts
-docs/        architecture.md, deployment.md, authentication.md, backup.md, onedrive.md
+docs/        architecture.md, deployment.md, authentication.md, backup.md, speicher-s3.md, onedrive.md
 ```
 
 ## Wichtige Implementierungsdetails
@@ -129,7 +129,8 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md, onedr
 - In Produktion muss `SESSION_SECRET` mindestens 32 Zeichen lang sein, sonst startet die App nicht. `BACKUP_TOKEN` muss ebenfalls mindestens 32 Zeichen haben.
 - `DATABASE_PATH` hat den Standardwert `data/valuechain.sqlite`; auf Render ist es `/tmp/valuechain/valuechain.sqlite` (nur Arbeitskopie).
 - `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_SECRET`, `ONEDRIVE_USER` (alle oder keiner), optional `ONEDRIVE_FOLDER` (Standard `Valuechain`). Ohne sie läuft die App rein lokal.
-- Startet nicht, wenn OneDrive konfiguriert, aber nicht erreichbar ist (Schutz vor Überschreiben mit leerer DB).
+- `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (alle oder keiner), optional `S3_REGION` (aus Endpoint abgeleitet, sonst `auto`) und `S3_PREFIX` (Standard `valuechain`). `S3_*` und `ONEDRIVE_*` schließen sich aus.
+- Startet nicht, wenn ein externer Speicher konfiguriert, aber nicht erreichbar ist (Schutz vor Überschreiben mit leerer DB).
 
 ### Sicherung
 
