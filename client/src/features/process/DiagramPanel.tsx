@@ -1,9 +1,8 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Copy, Download, EyeOff, History, Link2Off, Maximize2, Minimize2, MoreHorizontal, Pencil, Redo2, Save, ShieldCheck, Sparkles, Trash2, Undo2, ZoomIn, ZoomOut, Scan } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Copy, Download, EyeOff, History, Link2Off, Maximize2, Minimize2, MoreHorizontal, Pencil, Redo2, Save,  Trash2, Undo2, ZoomIn, ZoomOut, Scan } from 'lucide-react';
 import type { DiagramSummary } from '../../../../shared/types';
 import { BpmnEditor } from '../../bpmn/BpmnEditor';
 import { SAVE_STATUS_LABEL, type EditorApi, type SaveStatus, type SelectedElement } from '../../bpmn/editorApi';
 import type { ModelingMode } from '../../bpmn/vcModule';
-import { ACTIVITY_TEMPLATES, COMMUNICATION_TEMPLATES } from '../../bpmn/activityTemplates';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '../../components/Menu';
 
 export interface PanelActions {
@@ -82,35 +81,6 @@ export function DiagramPanel({
             </button>
             <button className="icon-btn" title="An Bildschirm anpassen" onClick={() => api?.fit()}>
               <Scan size={14} />
-            </button>
-            <Menu button={<Sparkles size={14} />} className="icon-btn" title="Vorlagen einfügen (an markiertes Element anhängen)" align="right">
-              {(close) => (
-                <div className="max-h-[60vh] overflow-y-auto">
-                  <MenuItem
-                    onClick={() => {
-                      close();
-                      api?.qcLoop();
-                    }}
-                  >
-                    <b>Qualitätskontroll-Schleife</b>
-                  </MenuItem>
-                  <MenuLabel>Aktivitäten</MenuLabel>
-                  {ACTIVITY_TEMPLATES.map((t) => (
-                    <MenuItem key={t.id} onClick={() => { close(); api?.insertTemplate(t); }}>
-                      {t.name}
-                    </MenuItem>
-                  ))}
-                  <MenuLabel>Kommunikation</MenuLabel>
-                  {COMMUNICATION_TEMPLATES.map((t) => (
-                    <MenuItem key={t.id} onClick={() => { close(); api?.insertTemplate(t); }}>
-                      {t.name}
-                    </MenuItem>
-                  ))}
-                </div>
-              )}
-            </Menu>
-            <button className="icon-btn" title="BPMN-Prüfung" onClick={() => actions.validate(diagram)}>
-              <ShieldCheck size={14} />
             </button>
             <Menu button={<MoreHorizontal size={14} />} className="icon-btn" title="Weitere Aktionen" align="right">
               {(close) => (

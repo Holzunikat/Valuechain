@@ -59,19 +59,54 @@ function laneNames(registry: any, element: any): string[] {
   return names.filter(Boolean);
 }
 
-/** Fit diagram into view, leaving room for the palette on the left. */
-function fitWithPalette(canvas: any) {
-  canvas.zoom('fit-viewport', 'auto');
-  const vb = canvas.viewbox();
-  const inner = vb.inner;
-  const outer = vb.outer;
-  if (!inner.width || !inner.height || !outer.width) return;
-  const padL = outer.width > 500 ? 130 : 20;
+/**
+ * Passt das Diagramm in die Ansicht ein und lässt links Platz für die Palette.
+ * Die Größe wird aus den Elementkoordinaten berechnet (nicht aus getBBox des SVG),
+ * damit das Ergebnis in jedem Browser (auch Safari auf dem iPad) gleich ist.
+ */
+function fitWithPalette(modeler: any) {
+  const canvas = modeler.get('canvas');
+  const root = canvas.getRootElement();
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const el of modeler.get('elementRegistry').getAll()) {
+    if (el === root || el.hidden) continue;
+    if (el.waypoints) {
+      for (const p of el.waypoints) {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x);
+        maxY = Math.max(maxY, p.y);
+      }
+    } else if (typeof el.x === 'number' && el.width) {
+      minX = Math.min(minX, el.x);
+      minY = Math.min(minY, el.y);
+      maxX = Math.max(maxX, el.x + el.width);
+      maxY = Math.max(maxY, el.y + el.height);
+    }
+  }
+  const outer = canvas.viewbox().outer;
+  if (!isFinite(minX) || !outer.width || !outer.height) {
+    canvas.zoom(1);
+    return;
+  }
+  const palette = canvas.getContainer().querySelector('.djs-palette') as HTMLElement | null;
+  const padL = outer.width > 500 ? (palette?.offsetWidth ?? 94) + 40 : 20;
   const pad = 30;
-  const scale = Math.min((outer.width - padL - pad) / inner.width, (outer.height - pad * 2) / inner.height, 1.2);
+  const w = Math.max(maxX - minX, 1);
+  const h = Math.max(maxY - minY, 1);
+  const availW = outer.width - padL - pad;
+  const availH = outer.height - pad * 2;
+  const scale = Math.min(availW / w, availH / h, 1.5);
   if (scale <= 0) return;
-  const h = outer.height / scale;
-  canvas.viewbox({ x: inner.x - padL / scale, y: inner.y - (h - inner.height) / 2, width: outer.width / scale, height: h });
+  canvas.viewbox({
+    x: minX - padL / scale - (availW / scale - w) / 2,
+    y: minY - (outer.height / scale - h) / 2,
+    width: outer.width / scale,
+    height: outer.height / scale,
+  });
 }
 
 export interface BpmnEditorProps {
@@ -201,7 +236,7 @@ export function BpmnEditor({ diagramId, mode, onApi, onSelect, onStatus, onFocus
         const xml = opts.useDraftXml ?? d.xml;
         const result = await modeler.importXML(xml);
         if (result.warnings?.length) console.warn(`Diagramm ${d.name}: ${result.warnings.length} Importwarnung(en)`);
-        fitWithPalette(modeler.get('canvas'));
+        fitWithPalette(modeler);
         changeCounter.current = 0;
         savedCounter.current = 0;
         if (opts.useDraftXml) {
@@ -308,7 +343,7 @@ export function BpmnEditor({ diagramId, mode, onApi, onSelect, onStatus, onFocus
         const canvas = modeler.get('canvas') as any;
         canvas.zoom(Math.min(4, Math.max(0.2, canvas.zoom() + step)));
       },
-      fit: () => fitWithPalette(modeler.get('canvas')),
+      fit: () => fitWithPalette(modeler),
       validate: () => {
         const canvas = modeler.get('canvas') as any;
         const all = registry.getAll();

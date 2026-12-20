@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
-import { Columns2, Download, Expand, Grid2x2, PanelRightClose, PanelRightOpen, Rows2, ShieldCheck, Square, AlertTriangle, Info } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Download, Expand, PanelRightClose, PanelRightOpen, ShieldCheck, AlertTriangle, Info } from 'lucide-react';
 import type { DiagramLayout, DiagramSummary, Process, ValueChainActivity, ActivityWithProcesses } from '../../../../shared/types';
 import { api, errorMessage } from '../../api/client';
 import { useApp, useProject } from '../../AppContext';
@@ -37,7 +37,9 @@ export interface WorkspaceProps {
 type Tab = 'element' | 'process' | 'check';
 
 export function Workspace(props: WorkspaceProps) {
-  const { diagrams, layout, onLayoutChange, onReload, process, activity } = props;
+  const { diagrams, onLayoutChange, onReload, process, activity } = props;
+  // Es wird immer ein Diagramm angezeigt; die Mehrfach-Layouts wurden auf Wunsch entfernt.
+  const layout: DiagramLayout = useMemo(() => ({ ...props.layout, mode: 'single' }), [props.layout]);
   const project = useProject();
   const { bumpData } = useApp();
   const navigate = useNavigate();
@@ -105,13 +107,7 @@ export function Workspace(props: WorkspaceProps) {
     const next = cur.includes(d.id) ? cur.filter((x) => x !== d.id) : [...cur, d.id];
     onLayoutChange({ ...layout, visible: next.length ? next : [d.id], sizes: undefined });
   };
-  const setLayoutMode = (m: DiagramLayout['mode']) => {
-    setMaximized(null);
-    const cur = layout.visible.filter((id) => diagrams.some((d) => d.id === id));
-    let vis = cur.length ? cur : diagrams.slice(0, 1).map((d) => d.id);
-    if (m !== 'single' && vis.length < 2) vis = diagrams.slice(0, Math.min(diagrams.length, m === 'grid' ? 4 : 2)).map((d) => d.id);
-    onLayoutChange({ mode: m, visible: vis, sizes: undefined });
-  };
+
 
   const validate = (d: DiagramSummary) => {
     const a = apis.current.get(d.id);
@@ -285,12 +281,6 @@ export function Workspace(props: WorkspaceProps) {
 
   const selApi = selection ? apis.current.get(selection.diagramId) : undefined;
   const allIssues = Object.entries(issues).flatMap(([did, list]) => list.map((i) => ({ ...i, diagramId: did })));
-  const LAYOUTS: Array<[DiagramLayout['mode'], ReactNode, string]> = [
-    ['single', <Square size={15} key="s" />, 'Einzelansicht'],
-    ['horizontal', <Columns2 size={15} key="h" />, 'Nebeneinander'],
-    ['vertical', <Rows2 size={15} key="v" />, 'Untereinander'],
-    ['grid', <Grid2x2 size={15} key="g" />, 'Raster'],
-  ];
   const visibleItems = () => visible.map((d) => ({ diagram: d, api: apis.current.get(d.id)! })).filter((x) => x.api);
 
   return (
@@ -326,13 +316,6 @@ export function Workspace(props: WorkspaceProps) {
           {diagrams.length > 0 && props.addMenu}
         </div>
         <div className="flex items-center gap-1">
-          <div className="flex rounded-md border border-slate-300 bg-white p-0.5" role="group" aria-label="Layout">
-            {LAYOUTS.map(([m, icon, label]) => (
-              <button key={m} className={`icon-btn ${layout.mode === m ? 'bg-slate-100 text-slate-900' : ''}`} title={label} onClick={() => setLayoutMode(m)} disabled={diagrams.length < 2 && m !== 'single'}>
-                {icon}
-              </button>
-            ))}
-          </div>
           <div className="flex rounded-md border border-slate-300 bg-white p-0.5 text-xs" role="group" aria-label="Modellierungsmodus">
             <button className={`rounded px-2 py-1 pointer-coarse:px-3 pointer-coarse:py-2 ${mode === 'simple' ? 'bg-slate-100 font-medium text-slate-900' : 'text-slate-500'}`} onClick={() => setModePersist('simple')} title="Einfacher Modus: die wichtigsten BPMN-Elemente">
               Einfach
@@ -379,9 +362,24 @@ export function Workspace(props: WorkspaceProps) {
 
       <div className="flex min-h-0 flex-1">
         <div className="min-w-0 flex-1">{content}</div>
+        {!sidebar && (
+          <button
+            className="flex w-9 shrink-0 flex-col items-center gap-2 border-l border-slate-200 bg-white py-3 text-xs font-medium text-slate-600 hover:bg-slate-50 pointer-coarse:w-12"
+            onClick={() => setSidebar(true)}
+            title="Seitenleiste einblenden"
+            aria-label="Seitenleiste einblenden"
+            data-testid="sidebar-open"
+          >
+            <ChevronsLeft size={18} />
+            <span className="[writing-mode:vertical-rl]">Details{allIssues.length ? ` · Prüfung (${allIssues.length})` : ''}</span>
+          </button>
+        )}
         {sidebar && (
           <aside className="flex w-[340px] max-w-[45%] shrink-0 flex-col border-l border-slate-200 bg-white" aria-label="Eigenschaften">
             <div className="flex shrink-0 border-b border-slate-200 text-sm">
+              <button className="flex w-10 shrink-0 items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-900 pointer-coarse:w-12" onClick={() => setSidebar(false)} title="Seitenleiste einklappen" aria-label="Seitenleiste einklappen" data-testid="sidebar-close">
+                <ChevronsRight size={18} />
+              </button>
               {process && (
                 <button className={`flex-1 px-3 py-2 pointer-coarse:py-3 ${tab === 'process' ? 'border-b-2 border-brand-600 font-medium text-slate-900' : 'text-slate-500'}`} onClick={() => setTab('process')}>
                   Prozess
