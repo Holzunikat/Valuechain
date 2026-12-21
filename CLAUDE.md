@@ -94,6 +94,13 @@ docs/        architecture.md, deployment.md, authentication.md, backup.md, speic
 - Beim Unmount werden ausstehende Speichervorgänge abgeschlossen; offene Elementdetails werden per PUT nachgesendet.
 - **Versionen:** automatisch höchstens alle 10 Minuten, manuell, sowie „Stand vor Wiederherstellung“. Es werden die letzten 50 behalten.
 
+### Sync zwischen Geräten (Knopf „Sync“ oben rechts)
+
+- `client/src/components/SyncButton.tsx`, `client/src/lib/sync.ts`, Server `routes/sync.ts` + `services/syncState.ts`.
+- Drücken: alle angemeldeten „Sync-Teilnehmer“ (BpmnEditor, ProcessInfoPanel) speichern Ausstehendes sofort; **das drückende Gerät gewinnt** (bei Revisionskonflikt wird die aktuelle Revision geholt und überschrieben, ein Entwurfsangebot wird übernommen). Danach `POST /api/sync` → Datenbank sofort nach B2 (statt nach ~30 s), Sync-Zähler (`stamp`, im Speicher, mit Boot-ID) steigt.
+- Andere Geräte fragen `GET /api/sync` alle 15 s (nur bei sichtbarer Seite, sofort bei Fokus/Sichtbarkeit). Hat ein anderes Gerät (Browser-ID `vc.clientId` in localStorage) synchronisiert, wird die Seite über einen `key` in AppShell neu aufgebaut – aber erst, wenn nichts ungespeichert, kein Dialog offen und kein Eingabefeld fokussiert ist. Bis dahin zeigt ein Knopf „Neue Version vom …“ (Klick lädt sofort).
+- Ein neuer Teil der App mit verzögertem Speichern muss sich per `registerSyncParticipant` anmelden.
+
 ### Elementdetails
 
 - Gespeichert über (`diagram_id`, Element-ID).

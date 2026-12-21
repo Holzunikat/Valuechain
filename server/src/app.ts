@@ -10,6 +10,8 @@ import { SqliteSessionStore } from './auth/sessionStore.js';
 import { csrfProtection, requireAuth } from './auth/middleware.js';
 import { authRouter } from './routes/auth.js';
 import { apiRouter } from './routes/api.js';
+import { syncRouter } from './routes/sync.js';
+import { SyncState } from './services/syncState.js';
 import { errorHandler, HttpError } from './http.js';
 import { TemplateService } from './services/templates.js';
 import { createDatabaseSnapshot, removeFileQuietly } from './services/backup.js';
@@ -17,12 +19,15 @@ import { createDatabaseSnapshot, removeFileQuietly } from './services/backup.js'
 export interface AppOptions {
   /** Zustand der externen Datenspeicherung (S3 oder OneDrive) für den Health-Check. */
   storageStatus?: () => { lastSuccessAt?: string; error?: string; pending: boolean };
+  /** Sofortiger Upload in den externen Speicher (Sync-Knopf). */
+  flushStorage?: () => Promise<{ error?: string } | void>;
 }
 
 export function createApp(db: DB, config: AppConfig, options: AppOptions = {}) {
   const app = express();
   const store = new SqliteSessionStore(db);
   const templates = new TemplateService(config.appRoot);
+  const syncState = new SyncState();
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Render terminates TLS at its proxy
@@ -90,6 +95,7 @@ export function createApp(db: DB, config: AppConfig, options: AppOptions = {}) {
   );
 
   app.use('/api/auth', (req, res, next) => (req.path === '/login' ? next() : csrfProtection(req, res, next)), authRouter(db));
+  app.use('/api/sync', requireAuth, csrfProtection, syncRouter({ state: syncState, flushStorage: options.flushStorage }));
   app.use('/api', requireAuth, csrfProtection, apiRouter(db, templates));
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'API-Endpunkt nicht gefunden.', 'not_found')));
 

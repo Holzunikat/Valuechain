@@ -20,7 +20,14 @@ async function main() {
 
   // Migrationen laufen beim Start (nicht beim Build).
   const db = openDatabase(config.databasePath);
-  const { app, templates, store } = createApp(db, config, { storageStatus: sync && (() => sync.status()) });
+  const { app, templates, store } = createApp(db, config, {
+    storageStatus: sync && (() => sync.status()),
+    flushStorage: sync &&
+      (async () => {
+        await sync.flush();
+        return { error: sync.lastError };
+      }),
+  });
   await bootstrap(db, config, templates);
   if (sync) {
     sync.attach(db);

@@ -1,14 +1,14 @@
 import request from 'supertest';
 import path from 'node:path';
 import { openDatabase } from '../../server/src/db/database';
-import { createApp } from '../../server/src/app';
+import { createApp, type AppOptions } from '../../server/src/app';
 import { bootstrap } from '../../server/src/bootstrap';
 import { loadConfig } from '../../server/src/config';
 
-export async function setup() {
+export async function setup(options: AppOptions = {}) {
   const config = loadConfig({ NODE_ENV: 'test', APP_ROOT: path.resolve(import.meta.dirname, '../..'), ADMIN_USERNAME: 'admin', ADMIN_PASSWORD: 'test-passwort-123' });
   const db = openDatabase(':memory:');
-  const { app, templates, store } = createApp(db, config);
+  const { app, templates, store } = createApp(db, config, options);
   await bootstrap(db, config, templates);
   const agent = request.agent(app);
   const login = await agent.post('/api/auth/login').set('X-Requested-With', 'valuechain').send({ username: 'admin', password: 'test-passwort-123' });

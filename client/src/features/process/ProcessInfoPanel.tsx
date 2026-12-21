@@ -7,6 +7,7 @@ import { api, errorMessage } from '../../api/client';
 import { useProject } from '../../AppContext';
 import { formatDate } from '../../lib/download';
 import { useFeedback } from '../../components/feedback';
+import { registerSyncParticipant } from '../../lib/sync';
 
 type Form = Pick<Process, 'name' | 'description' | 'owner' | 'status'> & ProcessMetadata;
 
@@ -27,17 +28,20 @@ export function ProcessInfoPanel({ process, onSaved }: { process: Process; onSav
     api.get<{ activities: ActivityWithProcesses[] }>(`/api/projects/${project.id}/value-chain`).then((r) => setAll(r.activities)).catch(() => undefined);
   }, [project.id]);
 
-  const persist = async (f: Form) => {
-    if (!f.name.trim()) return;
+  const persist = async (f: Form): Promise<boolean> => {
+    timer.current = null;
+    if (!f.name.trim()) return true;
     setSaveState('saving');
     try {
       const { name, description, owner, status, ...metadata } = f;
       const p = await api.patch<Process>(`/api/processes/${process.id}`, { name: name.trim(), description, owner, status, metadata });
       setSaveState('saved');
       onSaved(p);
+      return true;
     } catch (e) {
       setSaveState('idle');
       toast(errorMessage(e), 'error');
+      return false;
     }
   };
   const set = (patch: Partial<Form>) => {
@@ -50,6 +54,23 @@ export function ProcessInfoPanel({ process, onSaved }: { process: Process; onSav
   useEffect(() => {
     latest.current = form;
   });
+  const persistRef = useRef(persist);
+  useEffect(() => {
+    persistRef.current = persist;
+  });
+  useEffect(
+    () =>
+      registerSyncParticipant({
+        isDirty: () => timer.current !== null,
+        flush: async () => {
+          if (!timer.current) return true;
+          clearTimeout(timer.current);
+          timer.current = null;
+          return persistRef.current(latest.current);
+        },
+      }),
+    [],
+  );
 
   const related = form.relatedProcessIds ?? [];
   const procName = new Map(all.flatMap((a) => a.processes.map((p) => [p.id, `${a.name} / ${p.name}`] as const)));

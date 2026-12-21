@@ -8,6 +8,7 @@ import { createVcConfig, createVcModule, type ModelingMode, type VcConfig } from
 import { validateElements } from './validation';
 import { enableTouch } from './touch';
 import type { EditorApi, SaveStatus, SelectedElement } from './editorApi';
+import { registerSyncParticipant } from '../lib/sync';
 
 const AUTOSAVE_MS = 1200;
 const draftKey = (id: string) => `vc.draft.${id}`;
@@ -138,6 +139,8 @@ export function BpmnEditor({ diagramId, mode, onApi, onSelect, onStatus, onFocus
   const [status, setStatusState] = useState<SaveStatus>('loading');
   const [loadError, setLoadError] = useState('');
   const [draftOffer, setDraftOffer] = useState<{ xml: string; ts: number } | null>(null);
+  const draftOfferRef = useRef(draftOffer);
+  draftOfferRef.current = draftOffer;
   const [conflictInfo, setConflictInfo] = useState<number | null>(null);
 
   const setStatus = useCallback(
@@ -381,11 +384,44 @@ export function BpmnEditor({ diagramId, mode, onApi, onSelect, onStatus, onFocus
     });
     ro.observe(containerRef.current!);
     const disableTouch = enableTouch(containerRef.current!, () => modelerRef.current);
+
+    // Sync-Knopf: alles Ausstehende speichern; bei einem Konflikt gewinnt die Fassung dieses Geräts.
+    const unregisterSync = registerSyncParticipant({
+      isDirty: () => changeCounter.current !== savedCounter.current || pendingMeta.current.size > 0 || saving.current,
+      flush: async () => {
+        const meta = [...pendingMeta.current.entries()];
+        for (const [elementId] of meta) {
+          const t = metaTimers.current.get(elementId);
+          if (t) clearTimeout(t);
+          metaTimers.current.delete(elementId);
+          pendingMeta.current.delete(elementId);
+        }
+        await Promise.all(meta.map(([elementId, data]) => api.put(`/api/diagrams/${diagramId}/elements/${encodeURIComponent(elementId)}/metadata`, data)));
+        const offer = draftOfferRef.current;
+        if (offer) {
+          setDraftOffer(null);
+          await load({ useDraftXml: offer.xml });
+        }
+        for (let attempt = 0; attempt < 3; attempt++) {
+          for (let waited = 0; saving.current && waited < 30_000; waited += 100) await new Promise((r) => setTimeout(r, 100));
+          if (changeCounter.current === savedCounter.current) return true;
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = null;
+          // aktuelle Revision holen, damit eine zwischenzeitlich andernorts gespeicherte Fassung überschrieben wird
+          const d = await api.get<Diagram>(`/api/diagrams/${diagramId}`);
+          revisionRef.current = d.revision;
+          setConflictInfo(null);
+          await save();
+        }
+        return changeCounter.current === savedCounter.current;
+      },
+    });
     load().then(() => {
       if (initialElementId) setTimeout(() => apiObj.selectElement(initialElementId), 50);
     });
 
     return () => {
+      unregisterSync();
       ro.disconnect();
       disableTouch();
       cbs.current.onApi(diagramId, null);
