@@ -177,11 +177,6 @@ export function ValueChainPage() {
             </button>
           </div>
         </div>
-        {editMode && (
-          <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Bearbeitungsmodus: Aktivitäten per Drag &amp; Drop verschieben (auch zwischen primär und unterstützend), Ränder ziehen zum Anpassen der Größe. Verknüpfte BPMN-Diagramme bleiben bei allen Änderungen unverändert.
-          </div>
-        )}
         {activities ? (
           <ValueChainBoard
             activities={activities}
